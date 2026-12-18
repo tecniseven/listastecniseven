@@ -513,9 +513,14 @@
           btn.classList.toggle('border-transparent', !active);
         }
       }
-      if (tabName === 'import') previewImport();
-      if (tabName === 'suppliers') renderSuppliersView();
+      if (tabName === 'import') {
+        try { previewImport(); } catch (e) {}
+      }
+      if (tabName === 'suppliers') {
+        try { renderSuppliersView(); } catch (e) {}
+      }
     }
+    window.switchTab = switchTab;
 
     document.addEventListener('DOMContentLoaded', function () {
       var tabMap = { 'tab-search': 'search', 'tab-import': 'import', 'tab-suppliers': 'suppliers' };
