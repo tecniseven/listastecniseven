@@ -1,1309 +1,165 @@
-<!DOCTYPE html>
-<html lang="es" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TECNISEVEN | Terminal v3.1 — Comparador & Cotizador</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            cyber: {
-              bg: '#05080f',
-              surface: '#0b1120',
-              card: '#0f172a',
-              border: '#1e293b',
-              cyan: '#06b6d4',
-              purple: '#a855f7',
-              emerald: '#10b981',
-              amber: '#f59e0b',
-              rose: '#f43f5e'
-            }
-          }
-        }
-      }
+// ==================== MOTOR DE BÚSQUEDA INTELIGENTE & SIMILARES ====================
+
+function normalizeText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quitar tildes
+    .replace(/(\d+)\s*(gb|tb|mhz|w|hz)/g, '$1$2')     // "16 gb" -> "16gb"
+    .replace(/[^a-z0-9\s]/g, ' ')                     // quitar guiones/símbolos
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Distancia de similitud ligera para errores de tipeo (ej: "ryzn" ~ "ryzen")
+function isFuzzyTokenMatch(queryToken, targetWord) {
+  if (targetWord.includes(queryToken) || queryToken.includes(targetWord)) return true;
+  if (queryToken.length < 4 || targetWord.length < 4) return false;
+  let mismatches = 0;
+  const maxLen = Math.max(queryToken.length, targetWord.length);
+  if (Math.abs(queryToken.length - targetWord.length) > 1) return false;
+  for (let i = 0; i < Math.min(queryToken.length, targetWord.length); i++) {
+    if (queryToken[i] !== targetWord[i]) mismatches++;
+    if (mismatches > 2) return false;
+  }
+  return maxLen >= 4;
+}
+
+// Calcula qué tanto coincide un producto con la búsqueda (0 a 100+)
+function scoreMatch(item, queryTokens, rawQueryNorm) {
+  const haystackNorm = normalizeText(item.name + ' ' + item.category + ' ' + item.supplier);
+  const words = haystackNorm.split(' ').filter(Boolean);
+
+  if (queryTokens.length === 0) return { score: 1, exact: true };
+
+  // Coincidencia de frase completa
+  if (haystackNorm.includes(rawQueryNorm)) {
+    return { score: 100, exact: true };
+  }
+
+  let matchedCount = 0;
+  let fuzzyPoints = 0;
+
+  for (const qt of queryTokens) {
+    // Atajos/sinónimos rápidos de hardware
+    const synonyms = {
+      'r3': 'ryzen 3', 'r5': 'ryzen 5', 'r7': 'ryzen 7', 'r9': 'ryzen 9',
+      'i3': 'core i3', 'i5': 'core i5', 'i7': 'core i7', 'i9': 'core i9',
+      'gpu': 'tarjeta video grafica', 'psu': 'fuente poder', 'mobo': 'motherboard placa',
+      'm2': 'nvme m.2', 'ssd': 'nvme ssd disco'
+    };
+
+    const expanded = synonyms[qt] ? synonyms[qt].split(' ') : [qt];
+    const hitExact = expanded.some(tok => haystackNorm.includes(tok));
+
+    if (hitExact) {
+      matchedCount++;
+      fuzzyPoints += 30;
+    } else if (words.some(w => isFuzzyTokenMatch(qt, w))) {
+      matchedCount += 0.7;
+      fuzzyPoints += 18;
     }
-  </script>
-  <style>
-    body {
-      background-color: #05080f;
-      background-image: 
-        radial-gradient(circle at 15% 0%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
-        linear-gradient(rgba(30, 41, 59, 0.22) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      color: #f8fafc;
-    }
-    .glass-panel {
-      background: rgba(11, 17, 32, 0.85);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(51, 65, 85, 0.6);
-    }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(9, 13, 24, 0.96));
-      border: 1px solid rgba(51, 65, 85, 0.55);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .glass-card:hover {
-      border-color: rgba(6, 182, 212, 0.55);
-      box-shadow: 0 8px 28px -6px rgba(6, 182, 212, 0.16);
-      transform: translateY(-1px);
-    }
-    .best-card {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(11, 17, 32, 0.96));
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.2);
-    }
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #05080f; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+  }
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/90">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 p-[1px] shadow-lg shadow-cyan-500/20">
-          <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center font-mono font-extrabold text-cyan-400 text-lg tracking-tighter">
-            T7
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-white via-cyan-100 to-cyan-400 bg-clip-text text-transparent">
-              TECNISEVEN
-            </h1>
-            <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-              TERMINAL v3.1
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Comparador Multi-Proveedor & Cotizador de Armados</p>
-        </div>
-      </div>
+  const exactAll = matchedCount >= queryTokens.length;
+  return {
+    score: matchedCount > 0 ? fuzzyPoints : 0,
+    exact: exactAll
+  };
+}
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800">
-        <button type="button" onclick="switchTab('search')" id="tab-search" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <span>Buscador</span>
-        </button>
-        <button type="button" onclick="switchTab('import')" id="tab-import" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2 border border-transparent">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span>Cargar Listas</span>
-        </button>
-        <button type="button" onclick="switchTab('suppliers')" id="tab-suppliers" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2 border border-transparent">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-          <span class="hidden md:inline">Proveedores</span>
-          <span id="badge-suppliers-count" class="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded-full">0</span>
-        </button>
-      </nav>
+function handleSearch() {
+  const rawInput = (document.getElementById('search-input').value || '').trim();
+  const queryNorm = normalizeText(rawInput);
+  const supplierFilter = document.getElementById('filter-supplier').value;
+  const sortOrder = document.getElementById('sort-order').value;
+  document.getElementById('clear-search-btn').classList.toggle('hidden', rawInput.length === 0);
 
-      <!-- Quote Drawer Trigger & Demo Button -->
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="loadDemoData()" title="Cargar listas de prueba" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
-          <span>⚡ Demo</span>
-        </button>
-        <button type="button" onclick="toggleQuoteDrawer()" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600/90 to-cyan-600/90 hover:from-purple-500 hover:to-cyan-500 text-white shadow-lg shadow-purple-500/20 transition-all">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-          <span class="hidden sm:inline">Cotizador</span>
-          <span id="quote-count-badge" class="font-mono text-xs bg-slate-950/80 text-cyan-300 px-2 py-0.5 rounded-full border border-cyan-400/30">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
+  const tokens = queryNorm.split(' ').filter(Boolean);
 
-  <!-- LIVE METRICS STRIP -->
-  <div class="border-b border-slate-800/70 bg-slate-950/60">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-400">
-      <div class="flex items-center gap-4 sm:gap-6">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>ITEMS INDEXADOS: <strong id="stat-total-items" class="text-white">0</strong></span>
-        </div>
-        <div>
-          <span>PROVEEDORES: <strong id="stat-total-suppliers" class="text-cyan-400">0</strong></span>
-        </div>
-        <div class="hidden md:block">
-          <span>ÚLTIMA CARGA: <strong id="stat-last-update" class="text-slate-200">Sin datos</strong></span>
-        </div>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="hidden sm:inline text-[11px] text-slate-500">Atajos: <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">/</kbd> Buscar • <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">Esc</kbd> Limpiar</span>
-        <button type="button" onclick="loadDemoData()" class="lg:hidden text-amber-400 underline">Cargar Demo</button>
-      </div>
-    </div>
-  </div>
+  // Filtrar primero por proveedor y categoría
+  const basePool = inventory.filter(item => {
+    if (supplierFilter !== 'ALL' && item.supplier !== supplierFilter) return false;
+    if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
+    return true;
+  });
 
-  <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
-
-    <!-- ==================== VIEW 1: SEARCH & COMPARE ==================== -->
-    <section id="view-search" class="space-y-5">
-      
-      <!-- Command Search Bar + Controls -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-col lg:flex-row gap-3">
-          <!-- Input -->
-          <div class="relative flex-1">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-              <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            </div>
-            <input 
-              type="text" 
-              id="search-input" 
-              oninput="handleSearch()"
-              placeholder="Buscar componente... Ej: Ryzen 3 3200G, RTX 4060, B550M, NVMe 1TB, DDR4 16GB..." 
-              class="w-full pl-11 pr-20 py-3.5 bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 rounded-xl text-sm sm:text-base text-white placeholder-slate-500 outline-none transition-all font-medium"
-            />
-            <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 my-auto h-7 px-2.5 text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors">
-              LIMPIAR
-            </button>
-          </div>
-
-          <!-- Filter by Supplier & View Mode Toggle -->
-          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
-            <select id="filter-supplier" onchange="handleSearch()" class="bg-slate-950 border border-slate-700/80 text-slate-200 text-xs sm:text-sm rounded-xl px-3.5 py-3.5 outline-none focus:border-cyan-400 min-w-[165px]">
-              <option value="ALL">Todos los proveedores</option>
-            </select>
-
-            <select id="sort-order" onchange="handleSearch()" class="bg-slate-950 border border-slate-700/80 text-slate-200 text-xs sm:text-sm rounded-xl px-3.5 py-3.5 outline-none focus:border-cyan-400">
-              <option value="price-asc">Menor a Mayor Precio</option>
-              <option value="price-desc">Mayor a Menor Precio</option>
-              <option value="date-desc">Más Recientes</option>
-            </select>
-
-            <!-- View Switcher: Cards vs Dense Table -->
-            <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
-              <button type="button" onclick="setDisplayMode('cards')" id="btn-mode-cards" title="Vista Tarjetas" class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-              </button>
-              <button type="button" onclick="setDisplayMode('table')" id="btn-mode-table" title="Vista Tabla Densa (Excel)" class="p-2 rounded-lg text-slate-400 hover:text-white transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Category Pills -->
-        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pt-3.5 mt-3.5 border-t border-slate-800/70 pb-1">
-          <!-- Injected dynamically -->
-        </div>
-      </div>
-
-      <!-- BEST DEAL SPOTLIGHT BANNER -->
-      <div id="best-deal-banner" class="hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-emerald-950/80 via-slate-900/95 to-cyan-950/70 border border-emerald-500/40 shadow-lg shadow-emerald-500/10">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500 text-slate-950 uppercase tracking-wider">
-                🏆 MEJOR PRECIO DETECTADO
-              </span>
-              <span id="best-deal-freshness" class="text-xs font-mono text-emerald-300"></span>
-            </div>
-            <h2 id="best-deal-title" class="text-lg sm:text-xl font-bold text-white"></h2>
-            <p class="text-xs sm:text-sm text-slate-300">
-              Proveedor: <strong id="best-deal-supplier" class="text-cyan-300"></strong> 
-              <span id="best-deal-savings" class="ml-2 text-emerald-400 font-mono font-semibold"></span>
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="bg-slate-950/90 px-4 py-2.5 rounded-xl border border-emerald-500/30 text-right">
-              <div class="text-[10px] font-mono text-slate-400 uppercase">Costo Base</div>
-              <div id="best-deal-price" class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-400">$0.00</div>
-            </div>
-            <button type="button" onclick="addBestDealToQuote()" class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
-              <span>+ Cotizar este</span>
-            </button>
-            <button type="button" onclick="copyBestDealWhatsApp()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition-all">
-              📋 Copiar WA
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- RESULTS HEADER -->
-      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
-        <span id="results-counter">Mostrando 0 productos</span>
-        <div class="flex items-center gap-3 font-mono text-[11px]">
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Hoy</span>
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> 1-3d</span>
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> +4d (Verificar)</span>
-        </div>
-      </div>
-
-      <!-- RESULTS CONTAINER: CARDS VIEW -->
-      <div id="results-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-
-      <!-- RESULTS CONTAINER: DENSE TABLE VIEW -->
-      <div id="results-table-wrapper" class="hidden glass-panel rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-slate-800 bg-slate-950/90 text-[11px] font-mono uppercase text-slate-400">
-                <th class="py-3 px-4">Producto / Especificación</th>
-                <th class="py-3 px-3">Categoría</th>
-                <th class="py-3 px-3">Proveedor</th>
-                <th class="py-3 px-3">Actualizado</th>
-                <th class="py-3 px-4 text-right">Costo ($)</th>
-                <th class="py-3 px-4 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="results-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- EMPTY STATE -->
-      <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center space-y-4">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-3xl">
-          🔍
-        </div>
-        <h3 class="text-lg font-bold text-white">No hay productos para mostrar</h3>
-        <p class="text-sm text-slate-400 max-w-md mx-auto">
-          Pega la lista de precios de tus proveedores en la pestaña <strong>"Cargar Listas"</strong> o carga los datos de ejemplo para probar el comparador.
-        </p>
-        <div class="flex justify-center gap-3 pt-2">
-          <button type="button" onclick="switchTab('import')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-all">
-            + Cargar Lista de Proveedor
-          </button>
-          <button type="button" onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition-all">
-            ⚡ Cargar Ejemplo
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 2: IMPORT LISTS ==================== -->
-    <section id="view-import" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <!-- Left Column: Input Form -->
-        <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-bold text-white">Importar / Actualizar Lista</h2>
-              <p class="text-xs text-slate-400">Pega mensajes de WhatsApp, celdas de Excel o sube un archivo .TXT / .CSV</p>
-            </div>
-            <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 transition-all">
-              📁 Subir Archivo
-              <input type="file" accept=".txt,.csv" onchange="handleFileUpload(event)" class="hidden" />
-            </label>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-mono text-slate-400 mb-1">PROVEEDOR / DISTRIBUIDOR *</label>
-              <input 
-                type="text" 
-                id="import-supplier-name" 
-                list="existing-suppliers-datalist"
-                placeholder="Ej: DistriTech, Mayorista..." 
-                class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-sm text-white outline-none"
-              />
-              <datalist id="existing-suppliers-datalist"></datalist>
-            </div>
-            <div>
-              <label class="block text-xs font-mono text-slate-400 mb-1">MODO DE ACTUALIZACIÓN</label>
-              <select id="import-mode" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-sm text-slate-200 outline-none">
-                <option value="replace">Reemplazar lista anterior de este proveedor</option>
-                <option value="append">Agregar / Actualizar sin borrar anteriores</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-mono text-slate-400">PEGA LA LISTA TAL CUAL TE LA ENVIARON</label>
-              <button type="button" onclick="clearImportBox()" class="text-[11px] text-slate-500 hover:text-rose-400">Limpiar texto</button>
-            </div>
-            <textarea 
-              id="import-raw-text" 
-              rows="11" 
-              oninput="previewImport()"
-              placeholder="Ejemplo de formatos soportados:
-PROCESADOR AMD RYZEN 3 3200G AM4 — $68
-Ryzen 5 5600G Box .... 125$
-TARJETA VIDEO RTX 4060 8GB MSI VENTUS | $315.00
-SSD NVME 1TB KINGSTON NV2	62.50
-RAM DDR4 16GB 3200MHZ CORSAIR: $38,50"
-              class="w-full p-3.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-xs sm:text-sm font-mono text-slate-200 placeholder-slate-600 outline-none leading-relaxed"
-            ></textarea>
-          </div>
-
-          <div class="flex items-center justify-between pt-2">
-            <span id="preview-count-label" class="text-xs font-mono text-cyan-400">0 productos detectados</span>
-            <button type="button" onclick="saveImportedList()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition-all">
-              💾 Guardar y Actualizar Precios
-            </button>
-          </div>
-        </div>
-
-        <!-- Right Column: Live Parser Preview -->
-        <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-            <div>
-              <h3 class="text-base font-bold text-white">Vista Previa Inteligente</h3>
-              <p class="text-xs text-slate-400">Verifica cómo el sistema limpia nombres, categorías y precios</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-300 border border-purple-500/30 text-[11px] font-mono">
-              AUTO-PARSER
-            </span>
-          </div>
-
-          <div id="import-preview-list" class="flex-1 overflow-y-auto max-h-[430px] divide-y divide-slate-800/60 mt-2">
-            <div class="py-16 text-center text-xs text-slate-500 font-mono">
-              Pega una lista a la izquierda para ver la extracción en tiempo real...
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 3: SUPPLIERS MANAGER ==================== -->
-    <section id="view-suppliers" class="hidden space-y-6">
-      <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold text-white">Gestión de Proveedores y Respaldos</h2>
-          <p class="text-xs text-slate-400">Controla la fecha de actualización de cada distribuidor o exporta tu base de datos</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 transition-all">
-            ⬇️ Exportar JSON
-          </button>
-          <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition-all">
-            📊 Exportar Excel (CSV)
-          </button>
-          <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-purple-300 border border-slate-700 transition-all">
-            ⬆️ Restaurar JSON
-            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-          </label>
-          <button type="button" onclick="clearAllDatabase()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-semibold text-rose-400 border border-rose-500/30 transition-all">
-            🗑️ Borrar Todo
-          </button>
-        </div>
-      </div>
-
-      <div id="suppliers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-  </main>
-
-  <!-- ==================== SLIDE-OVER QUOTE BUILDER DRAWER ==================== -->
-  <div id="quote-drawer-backdrop" onclick="toggleQuoteDrawer()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden transition-opacity"></div>
-  <aside id="quote-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-slate-950 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
-    <!-- Drawer Header -->
-    <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
-      <div>
-        <h3 class="font-extrabold text-base text-white flex items-center gap-2">
-          <span>🧾 Cotizador Rápido TECNISEVEN</span>
-        </h3>
-        <p class="text-[11px] text-slate-400">Arma combos con margen de ganancia global</p>
-      </div>
-      <button type="button" onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
-        ✕
-      </button>
-    </div>
-
-    <!-- Global Margin Control -->
-    <div class="p-4 bg-gradient-to-r from-purple-950/40 to-cyan-950/40 border-b border-slate-800 space-y-2">
-      <div class="flex items-center justify-between">
-        <label class="text-xs font-mono font-bold text-cyan-300">MARGEN GLOBAL DE GANANCIA (%)</label>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="setGlobalMargin(15)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">15%</button>
-          <button type="button" onclick="setGlobalMargin(20)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">20%</button>
-          <button type="button" onclick="setGlobalMargin(25)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">25%</button>
-        </div>
-      </div>
-      <div class="flex items-center gap-3">
-        <input type="range" id="global-margin-slider" min="0" max="60" value="20" oninput="updateMarginFromSlider(this.value)" class="flex-1 accent-cyan-400 cursor-pointer" />
-        <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1">
-          <input type="number" id="global-margin-input" value="20" min="0" max="200" oninput="updateMarginFromInput(this.value)" class="w-12 bg-transparent text-right font-mono font-bold text-sm text-cyan-300 outline-none" />
-          <span class="text-xs font-mono text-slate-400 ml-1">%</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quote Items List -->
-    <div id="quote-items-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
-
-    <!-- Quote Totals & WhatsApp Export -->
-    <div class="p-5 border-t border-slate-800 bg-slate-900/80 space-y-3">
-      <div class="space-y-1.5 text-xs font-mono">
-        <div class="flex justify-between text-slate-400">
-          <span>COSTO PROVEEDORES:</span>
-          <span id="quote-total-cost" class="text-slate-200 font-semibold">$0.00</span>
-        </div>
-        <div class="flex justify-between text-emerald-400">
-          <span>GANANCIA NETA ESTIMADA:</span>
-          <span id="quote-total-profit" class="font-bold">+$0.00</span>
-        </div>
-        <div class="flex justify-between text-base font-extrabold text-white pt-2 border-t border-slate-800">
-          <span>PRECIO FINAL CLIENTE:</span>
-          <span id="quote-total-final" class="text-cyan-400">$0.00</span>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button type="button" onclick="clearQuote()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all">
-          Vaciar Lista
-        </button>
-        <button type="button" onclick="copyFullQuoteWhatsApp()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all">
-          📋 Copiar Cotización WA
-        </button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-slate-900 border border-cyan-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
-      <span id="toast-msg">Operación completada</span>
-    </div>
-  </div>
-
-  <!-- JAVASCRIPT APPLICATION LOGIC -->
-  <script>
-    // ==================== STATE & STORAGE ====================
-    const STORAGE_KEY = 'tecniseven_terminal_v3_items';
-    let inventory = [];
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      inventory = saved ? JSON.parse(saved) : [];
-      if (!Array.isArray(inventory)) inventory = [];
-    } catch (e) {
-      inventory = [];
-    }
-
-    let quoteCart = [];
-    let globalMargin = 20;
-    let selectedCategory = 'ALL';
-    let displayMode = 'cards';
-    let currentBestDeal = null;
-
-    // ==================== INITIALIZATION ====================
-    document.addEventListener('DOMContentLoaded', function() {
-      refreshUI();
-      setupKeyboardShortcuts();
+  if (tokens.length === 0) {
+    basePool.sort((a, b) => {
+      if (sortOrder === 'price-asc') return a.price - b.price;
+      if (sortOrder === 'price-desc') return b.price - a.price;
+      return new Date(b.updatedAt) - new Date(a.updatedAt);
     });
+    renderSimilarNotice(false, '');
+    renderResults(basePool, false);
+    return;
+  }
 
-    function setupKeyboardShortcuts() {
-      document.addEventListener('keydown', function(e) {
-        const tag = (document.activeElement && document.activeElement.tagName) || '';
-        if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
-          e.preventDefault();
-          switchTab('search');
-          document.getElementById('search-input').focus();
-        }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          switchTab('search');
-          document.getElementById('search-input').focus();
-        }
-        if (e.key === 'Escape') {
-          const drawer = document.getElementById('quote-drawer');
-          if (drawer && !drawer.classList.contains('translate-x-full')) {
-            toggleQuoteDrawer();
-          } else if (document.getElementById('search-input').value !== '') {
-            clearSearch();
-          }
-        }
-      });
+  // Evaluar todos los items con puntaje
+  const scored = basePool.map(item => {
+    const res = scoreMatch(item, tokens, queryNorm);
+    return { item, score: res.score, exact: res.exact };
+  });
+
+  const exactMatches = scored.filter(s => s.exact).map(s => s.item);
+
+  let finalList = [];
+  if (exactMatches.length > 0) {
+    finalList = exactMatches;
+    renderSimilarNotice(false, '');
+  } else {
+    // No hubo coincidencia exacta -> mostrar similares con puntaje > 0
+    const similar = scored
+      .filter(s => s.score > 0)
+      .sort((a, b) => b.score - a.score || a.item.price - b.item.price)
+      .map(s => s.item);
+
+    finalList = similar;
+    renderSimilarNotice(similar.length > 0, rawInput);
+  }
+
+  // Aplicar ordenamiento del usuario
+  finalList.sort((a, b) => {
+    if (sortOrder === 'price-asc') return a.price - b.price;
+    if (sortOrder === 'price-desc') return b.price - a.price;
+    return new Date(b.updatedAt) - new Date(a.updatedAt);
+  });
+
+  renderResults(finalList, true);
+}
+
+// Muestra un aviso elegante cuando no hubo coincidencia exacta y se están listando similares
+function renderSimilarNotice(show, term) {
+  let banner = document.getElementById('similar-notice-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'similar-notice-banner';
+    banner.className = 'hidden rounded-xl p-3 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono';
+    const counter = document.getElementById('results-counter');
+    if (counter && counter.parentElement) {
+      counter.parentElement.before(banner);
     }
-
-    // ==================== NAVIGATION & VIEW MODES ====================
-    function switchTab(tabName) {
-      const tabs = ['search', 'import', 'suppliers'];
-      for (let i = 0; i < tabs.length; i++) {
-        const t = tabs[i];
-        const viewEl = document.getElementById('view-' + t);
-        const btnEl = document.getElementById('tab-' + t);
-        if (viewEl) viewEl.classList.add('hidden');
-        if (btnEl) {
-          btnEl.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30');
-          btnEl.classList.add('text-slate-400', 'border-transparent');
-        }
-      }
-
-      const activeView = document.getElementById('view-' + tabName);
-      const activeBtn = document.getElementById('tab-' + tabName);
-      if (activeView) activeView.classList.remove('hidden');
-      if (activeBtn) {
-        activeBtn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30');
-        activeBtn.classList.remove('text-slate-400', 'border-transparent');
-      }
-
-      if (tabName === 'suppliers') renderSuppliersView();
-    }
-
-    function setDisplayMode(mode) {
-      displayMode = mode;
-      const btnCards = document.getElementById('btn-mode-cards');
-      const btnTable = document.getElementById('btn-mode-table');
-
-      if (mode === 'cards') {
-        btnCards.className = 'p-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition-all';
-        btnTable.className = 'p-2 rounded-lg text-slate-400 hover:text-white transition-all';
-      } else {
-        btnTable.className = 'p-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition-all';
-        btnCards.className = 'p-2 rounded-lg text-slate-400 hover:text-white transition-all';
-      }
-      handleSearch();
-    }
-
-    // ==================== INTELLIGENT PARSER (ROBUST) ====================
-    function detectCategory(name) {
-      const n = String(name || '').toUpperCase();
-      if (/\b(RYZEN|INTEL|CORE I3|CORE I5|CORE I7|CORE I9|ATHLON|CELERON|PENTIUM|PROCESADOR|CPU)\b/.test(n)) return 'Procesadores';
-      if (/\b(RTX|GTX|RADEON|RX\s?\d{3,4}|GRAFICA|TARJETA DE VIDEO|GPU|GEFORCE)\b/.test(n)) return 'Tarjetas Gráficas';
-      if (/\b(B450|B550|A520|A320|X570|B650|X670|H610|B660|B760|Z690|Z790|MOTHERBOARD|TARJETA MADRE|PLACA)\b/.test(n)) return 'Motherboards';
-      if (/\b(DDR4|DDR5|RAM|MEMORIA|SODIMM|3200MHZ|3600MHZ|5200MHZ|5600MHZ|6000MHZ)\b/.test(n)) return 'Memorias RAM';
-      if (/\b(SSD|NVME|M\.2|DISCO|HDD|TERABYTE|1TB|2TB|500GB|480GB|240GB|256GB|ALMACENAMIENTO)\b/.test(n)) return 'Almacenamiento';
-      if (/\b(FUENTE|PSU|80\+|80 PLUS|WATTS|500W|550W|600W|650W|700W|750W|850W|1000W)\b/.test(n)) return 'Fuentes de Poder';
-      if (/\b(CASE|GABINETE|CHASIS|TORRE|MID TOWER)\b/.test(n)) return 'Cases / Gabinetes';
-      if (/\b(MONITOR|PANTALLA|144HZ|165HZ|180HZ|240HZ|IPS|CURVO)\b/.test(n)) return 'Monitores';
-      if (/\b(TECLADO|MOUSE|AUDIFONO|HEADSET|COMBO|MICROFONO|WEBCAM|SILLA)\b/.test(n)) return 'Periféricos';
-      return 'Otros / Componentes';
-    }
-
-    function parseRawLines(rawText) {
-      if (!rawText) return [];
-      const lines = rawText.split(/\r?\n/);
-      const parsed = [];
-
-      for (let i = 0; i < lines.length; i++) {
-        let clean = lines[i].trim();
-        if (!clean || clean.length < 4) continue;
-
-        // Replace tabs (from Excel copy-paste) with spaces
-        clean = clean.replace(/\t+/g, '  ');
-
-        // Remove common symbols & emojis safely without crashing older browsers
-        clean = clean.replace(/[✅🔥⚡⭐💥👉🔹🔸•▪️◾▶️📌💲✨🚀💻🖥️]+/g, ' ').trim();
-
-        // Match price at the end: "$68", "68$", "$ 68.50", "68,50 USD", "- 68", etc.
-        let match = clean.match(/(?:USD|\$)?\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:USD|\$|REF|BS)?\s*$/i);
-
-        // Fallback: look for $123.45 anywhere in the line
-        if (!match) {
-          match = clean.match(/\$\s*(\d{1,5}(?:[.,]\d{1,2})?)/);
-        }
-
-        if (match) {
-          const rawPrice = match[1].replace(',', '.');
-          const price = parseFloat(rawPrice);
-
-          if (!isNaN(price) && price > 0 && price < 25000) {
-            let namePart = clean.replace(match[0], '').trim();
-            // Clean trailing separators
-            namePart = namePart.replace(/^[\-\:\|\.\•\*\—\–\s]+|[\-\:\|\.\•\*\—\–\s]+$/g, '').trim();
-
-            if (namePart.length >= 2) {
-              parsed.push({
-                name: namePart,
-                price: price,
-                category: detectCategory(namePart)
-              });
-            }
-          }
-        }
-      }
-      return parsed;
-    }
-
-    function clearImportBox() {
-      document.getElementById('import-raw-text').value = '';
-      previewImport();
-    }
-
-    function previewImport() {
-      const raw = document.getElementById('import-raw-text').value;
-      const items = parseRawLines(raw);
-      const container = document.getElementById('import-preview-list');
-      document.getElementById('preview-count-label').textContent = items.length + ' productos detectados';
-
-      if (items.length === 0) {
-        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">No se detectaron líneas con formato "Producto + Precio"...</div>';
-        return;
-      }
-
-      container.innerHTML = items.map(function(item) {
-        return '<div class="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-900/50 rounded-lg">' +
-          '<div class="min-w-0">' +
-            '<div class="text-xs sm:text-sm font-medium text-slate-200 truncate">' + escapeHTML(item.name) + '</div>' +
-            '<span class="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">' + escapeHTML(item.category) + '</span>' +
-          '</div>' +
-          '<div class="font-mono font-bold text-sm text-emerald-400 shrink-0">$' + item.price.toFixed(2) + '</div>' +
-        '</div>';
-      }).join('');
-    }
-
-    function handleFileUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        document.getElementById('import-raw-text').value = e.target.result || '';
-        const supInput = document.getElementById('import-supplier-name');
-        if (!supInput.value.trim()) {
-          const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
-          supInput.value = baseName.toUpperCase();
-        }
-        previewImport();
-        showToast('Archivo "' + file.name + '" cargado');
-      };
-      reader.readAsText(file);
-    }
-
-    function saveImportedList() {
-      const supplierInput = document.getElementById('import-supplier-name').value.trim();
-      const rawText = document.getElementById('import-raw-text').value;
-      const mode = document.getElementById('import-mode').value;
-
-      if (!supplierInput) {
-        showToast('⚠️ Escribe el nombre del proveedor primero');
-        document.getElementById('import-supplier-name').focus();
-        return;
-      }
-
-      const parsedItems = parseRawLines(rawText);
-      if (parsedItems.length === 0) {
-        showToast('⚠️ No se detectaron productos válidos con precio');
-        return;
-      }
-
-      const supplierName = supplierInput.toUpperCase();
-      const nowISO = new Date().toISOString();
-
-      if (mode === 'replace') {
-        inventory = inventory.filter(function(item) {
-          return item.supplier.toUpperCase() !== supplierName;
-        });
-      }
-
-      const newRecords = parsedItems.map(function(p, idx) {
-        return {
-          id: Date.now() + '_' + idx + '_' + Math.random().toString(36).substr(2, 5),
-          name: p.name,
-          price: p.price,
-          category: p.category,
-          supplier: supplierName,
-          updatedAt: nowISO
-        };
-      });
-
-      inventory = newRecords.concat(inventory);
-      saveToStorage();
-
-      document.getElementById('import-raw-text').value = '';
-      previewImport();
-      refreshUI();
-      switchTab('search');
-      showToast('✅ ' + newRecords.length + ' productos actualizados para ' + supplierName);
-    }
-
-    // ==================== SEARCH, FILTER & RENDER ====================
-    function saveToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
-      } catch (e) {
-        showToast('⚠️ Error guardando en el navegador (almacenamiento lleno)');
-      }
-    }
-
-    function refreshUI() {
-      updateStats();
-      updateSupplierDropdowns();
-      renderCategoryPills();
-      handleSearch();
-    }
-
-    function updateStats() {
-      document.getElementById('stat-total-items').textContent = inventory.length;
-      const suppliers = Array.from(new Set(inventory.map(function(i) { return i.supplier; })));
-      document.getElementById('stat-total-suppliers').textContent = suppliers.length;
-      document.getElementById('badge-suppliers-count').textContent = suppliers.length;
-
-      if (inventory.length > 0) {
-        const latest = inventory.reduce(function(a, b) {
-          return new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b;
-        });
-        document.getElementById('stat-last-update').textContent = formatRelativeDate(latest.updatedAt);
-      } else {
-        document.getElementById('stat-last-update').textContent = 'Sin datos';
-      }
-    }
-
-    function updateSupplierDropdowns() {
-      const suppliers = Array.from(new Set(inventory.map(function(i) { return i.supplier; }))).sort();
-      const select = document.getElementById('filter-supplier');
-      const datalist = document.getElementById('existing-suppliers-datalist');
-
-      const currentVal = select.value;
-      select.innerHTML = '<option value="ALL">Todos los proveedores (' + suppliers.length + ')</option>' +
-        suppliers.map(function(s) {
-          return '<option value="' + escapeHTML(s) + '">' + escapeHTML(s) + '</option>';
-        }).join('');
-      if (suppliers.indexOf(currentVal) !== -1) select.value = currentVal;
-
-      datalist.innerHTML = suppliers.map(function(s) {
-        return '<option value="' + escapeHTML(s) + '">';
-      }).join('');
-    }
-
-    function renderCategoryPills() {
-      const cats = Array.from(new Set(inventory.map(function(i) { return i.category; })));
-      const categories = ['ALL'].concat(cats);
-      const container = document.getElementById('category-pills');
-
-      container.innerHTML = categories.map(function(cat) {
-        const isActive = selectedCategory === cat;
-        const label = cat === 'ALL' ? 'Todos' : cat;
-        const count = cat === 'ALL' ? inventory.length : inventory.filter(function(i) { return i.category === cat; }).length;
-        const cls = isActive 
-          ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20' 
-          : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800';
-        return '<button type="button" onclick="selectCategory(\'' + escapeJS(cat) + '\')" class="shrink-0 px-3 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ' + cls + '">' +
-          '<span>' + escapeHTML(label) + '</span>' +
-          '<span class="text-[10px] font-mono opacity-80">(' + count + ')</span>' +
-        '</button>';
-      }).join('');
-    }
-
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategoryPills();
-      handleSearch();
-    }
-
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      handleSearch();
-    }
-
-    function handleSearch() {
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      const supplierFilter = document.getElementById('filter-supplier').value;
-      const sortOrder = document.getElementById('sort-order').value;
-
-      document.getElementById('clear-search-btn').classList.toggle('hidden', query.length === 0);
-
-      const tokens = query.split(/\s+/).filter(Boolean);
-
-      const filtered = inventory.filter(function(item) {
-        if (supplierFilter !== 'ALL' && item.supplier !== supplierFilter) return false;
-        if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
-        if (tokens.length > 0) {
-          const haystack = (item.name + ' ' + item.supplier + ' ' + item.category).toLowerCase();
-          return tokens.every(function(t) { return haystack.indexOf(t) !== -1; });
-        }
-        return true;
-      });
-
-      filtered.sort(function(a, b) {
-        if (sortOrder === 'price-asc') return a.price - b.price;
-        if (sortOrder === 'price-desc') return b.price - a.price;
-        if (sortOrder === 'date-desc') return new Date(b.updatedAt) - new Date(a.updatedAt);
-        return 0;
-      });
-
-      renderResults(filtered, query.length > 0);
-    }
-
-    function renderResults(items, isSearching) {
-      const cardsContainer = document.getElementById('results-cards');
-      const tableWrapper = document.getElementById('results-table-wrapper');
-      const tableBody = document.getElementById('results-table-body');
-      const emptyState = document.getElementById('empty-state');
-      const bestBanner = document.getElementById('best-deal-banner');
-
-      document.getElementById('results-counter').textContent = 'Mostrando ' + items.length + ' resultado' + (items.length === 1 ? '' : 's');
-
-      if (items.length === 0) {
-        cardsContainer.innerHTML = '';
-        tableBody.innerHTML = '';
-        tableWrapper.classList.add('hidden');
-        bestBanner.classList.add('hidden');
-        emptyState.classList.remove('hidden');
-        currentBestDeal = null;
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      const prices = items.map(function(i) { return i.price; });
-      const minPrice = Math.min.apply(null, prices);
-      const maxPrice = Math.max.apply(null, prices);
-      const cheapestItem = items.reduce(function(a, b) { return a.price <= b.price ? a : b; });
-      currentBestDeal = cheapestItem;
-
-      if (isSearching && items.length >= 1) {
-        bestBanner.classList.remove('hidden');
-        document.getElementById('best-deal-title').textContent = cheapestItem.name;
-        document.getElementById('best-deal-supplier').textContent = cheapestItem.supplier;
-        document.getElementById('best-deal-price').textContent = '$' + cheapestItem.price.toFixed(2);
-        document.getElementById('best-deal-freshness').textContent = '• Actualizado: ' + formatRelativeDate(cheapestItem.updatedAt);
-
-        if (items.length > 1) {
-          const sortedByPrice = items.slice().sort(function(a, b) { return a.price - b.price; });
-          const secondPrice = sortedByPrice[1].price;
-          const diff = secondPrice - cheapestItem.price;
-          document.getElementById('best-deal-savings').textContent = diff > 0 
-            ? '(Ahorras $' + diff.toFixed(2) + ' vs ' + sortedByPrice[1].supplier + ')' 
-            : '(Empatado en mejor precio)';
-        } else {
-          document.getElementById('best-deal-savings').textContent = '(Único proveedor con stock listado)';
-        }
-      } else {
-        bestBanner.classList.add('hidden');
-      }
-
-      if (displayMode === 'cards') {
-        tableWrapper.classList.add('hidden');
-        cardsContainer.classList.remove('hidden');
-
-        cardsContainer.innerHTML = items.map(function(item) {
-          const isCheapest = isSearching && item.id === cheapestItem.id;
-          const freshness = getFreshnessBadge(item.updatedAt);
-          const rangePct = maxPrice === minPrice ? 15 : Math.max(8, Math.min(100, ((item.price - minPrice) / (maxPrice - minPrice)) * 100));
-
-          const barHTML = (isSearching && items.length > 1)
-            ? '<div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (isCheapest ? 'bg-emerald-400' : 'bg-cyan-500/70') + '" style="width: ' + rangePct + '%"></div></div>'
-            : '';
-
-          return '<div class="' + (isCheapest ? 'best-card' : 'glass-card') + ' rounded-2xl p-4 flex flex-col justify-between gap-3">' +
-            '<div class="space-y-2">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800/90 text-cyan-300 border border-slate-700/80">' + escapeHTML(item.category) + '</span>' +
-                '<span class="text-[11px] font-mono px-2 py-0.5 rounded-full flex items-center gap-1.5 ' + freshness.classes + '">' +
-                  '<span class="w-1.5 h-1.5 rounded-full ' + freshness.dot + '"></span>' + freshness.label +
-                '</span>' +
-              '</div>' +
-              '<h3 class="font-bold text-sm sm:text-base text-white leading-snug line-clamp-2" title="' + escapeHTML(item.name) + '">' + escapeHTML(item.name) + '</h3>' +
-              '<div class="flex items-center justify-between text-xs text-slate-400 pt-1">' +
-                '<span class="font-semibold text-slate-300 flex items-center gap-1.5">🏢 ' + escapeHTML(item.supplier) + '</span>' +
-                (isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">★ MÁS ECONÓMICO</span>' : '') +
-              '</div>' +
-            '</div>' +
-            '<div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">' +
-              barHTML +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<div>' +
-                  '<div class="text-[10px] font-mono text-slate-500">COSTO BASE</div>' +
-                  '<div class="text-xl sm:text-2xl font-mono font-extrabold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">$' + item.price.toFixed(2) + '</div>' +
-                '</div>' +
-                '<div class="flex items-center gap-1.5">' +
-                  '<button type="button" onclick="editItemPrice(\'' + escapeJS(item.id) + '\')" title="Editar precio" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 transition-colors">✏️</button>' +
-                  '<button type="button" onclick="addToQuote(\'' + escapeJS(item.id) + '\')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30 transition-all">+ Cotizar</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      } else {
-        cardsContainer.classList.add('hidden');
-        tableWrapper.classList.remove('hidden');
-
-        tableBody.innerHTML = items.map(function(item) {
-          const isCheapest = isSearching && item.id === cheapestItem.id;
-          const freshness = getFreshnessBadge(item.updatedAt);
-          return '<tr class="' + (isCheapest ? 'bg-emerald-500/10' : 'hover:bg-slate-900/70') + ' transition-colors">' +
-            '<td class="py-2.5 px-4 font-medium text-slate-100">' + (isCheapest ? '<span class="text-emerald-400 font-bold mr-1">★</span>' : '') + escapeHTML(item.name) + '</td>' +
-            '<td class="py-2.5 px-3 text-xs font-mono text-slate-400">' + escapeHTML(item.category) + '</td>' +
-            '<td class="py-2.5 px-3 text-xs font-semibold text-cyan-300">' + escapeHTML(item.supplier) + '</td>' +
-            '<td class="py-2.5 px-3 text-xs font-mono"><span class="px-2 py-0.5 rounded-full ' + freshness.classes + '">' + freshness.label + '</span></td>' +
-            '<td class="py-2.5 px-4 text-right font-mono font-bold ' + (isCheapest ? 'text-emerald-400 text-base' : 'text-white') + '">$' + item.price.toFixed(2) + '</td>' +
-            '<td class="py-2.5 px-4 text-right"><div class="inline-flex items-center gap-1.5">' +
-              '<button type="button" onclick="editItemPrice(\'' + escapeJS(item.id) + '\')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs">✏️</button>' +
-              '<button type="button" onclick="addToQuote(\'' + escapeJS(item.id) + '\')" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs transition-all">+ Cotizar</button>' +
-            '</div></td>' +
-          '</tr>';
-        }).join('');
-      }
-    }
-
-    // ==================== QUICK EDIT PRICE ====================
-    function editItemPrice(id) {
-      const item = inventory.find(function(i) { return i.id === id; });
-      if (!item) return;
-      const newVal = prompt('Nuevo precio en $ para:\n' + item.name + '\n(Proveedor: ' + item.supplier + ')', item.price);
-      if (newVal !== null) {
-        const parsed = parseFloat(newVal.replace(',', '.'));
-        if (!isNaN(parsed) && parsed > 0) {
-          item.price = parsed;
-          item.updatedAt = new Date().toISOString();
-          saveToStorage();
-          refreshUI();
-          showToast('Precio actualizado a $' + parsed.toFixed(2));
-        }
-      }
-    }
-
-    // ==================== QUOTE BUILDER (DRAWER) ====================
-    function toggleQuoteDrawer() {
-      const drawer = document.getElementById('quote-drawer');
-      const backdrop = document.getElementById('quote-drawer-backdrop');
-      const isClosed = drawer.classList.contains('translate-x-full');
-
-      if (isClosed) {
-        drawer.classList.remove('translate-x-full');
-        backdrop.classList.remove('hidden');
-        renderQuoteDrawer();
-      } else {
-        drawer.classList.add('translate-x-full');
-        backdrop.classList.add('hidden');
-      }
-    }
-
-    function addToQuote(id) {
-      const item = inventory.find(function(i) { return i.id === id; });
-      if (!item) return;
-
-      const existing = quoteCart.find(function(q) { return q.id === id; });
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        quoteCart.push({
-          id: item.id,
-          name: item.name,
-          price: item.price,
-          category: item.category,
-          supplier: item.supplier,
-          qty: 1
-        });
-      }
-      updateQuoteBadge();
-      renderQuoteDrawer();
-      showToast('Añadido al cotizador: ' + item.name.slice(0, 28) + '...');
-    }
-
-    function addBestDealToQuote() {
-      if (currentBestDeal) addToQuote(currentBestDeal.id);
-    }
-
-    function updateQuoteQty(id, delta) {
-      const idx = quoteCart.findIndex(function(q) { return q.id === id; });
-      if (idx === -1) return;
-      quoteCart[idx].qty += delta;
-      if (quoteCart[idx].qty <= 0) quoteCart.splice(idx, 1);
-      updateQuoteBadge();
-      renderQuoteDrawer();
-    }
-
-    function clearQuote() {
-      quoteCart = [];
-      updateQuoteBadge();
-      renderQuoteDrawer();
-    }
-
-    function updateQuoteBadge() {
-      const count = quoteCart.reduce(function(acc, item) { return acc + item.qty; }, 0);
-      document.getElementById('quote-count-badge').textContent = count;
-    }
-
-    function setGlobalMargin(val) {
-      globalMargin = val;
-      document.getElementById('global-margin-slider').value = val;
-      document.getElementById('global-margin-input').value = val;
-      renderQuoteDrawer();
-    }
-
-    function updateMarginFromSlider(val) {
-      globalMargin = parseFloat(val) || 0;
-      document.getElementById('global-margin-input').value = globalMargin;
-      renderQuoteDrawer();
-    }
-
-    function updateMarginFromInput(val) {
-      globalMargin = Math.max(0, parseFloat(val) || 0);
-      document.getElementById('global-margin-slider').value = Math.min(60, globalMargin);
-      renderQuoteDrawer();
-    }
-
-    function renderQuoteDrawer() {
-      const container = document.getElementById('quote-items-container');
-      const multiplier = 1 + (globalMargin / 100);
-
-      if (quoteCart.length === 0) {
-        container.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-500 space-y-2">' +
-          '<span class="text-3xl">🛒</span>' +
-          '<p class="text-xs font-mono">Tu cotizador está vacío.</p>' +
-          '<p class="text-[11px] max-w-[220px]">Pulsa "+ Cotizar" en cualquier componente para armar un presupuesto con margen global.</p>' +
-        '</div>';
-        document.getElementById('quote-total-cost').textContent = '$0.00';
-        document.getElementById('quote-total-profit').textContent = '+$0.00';
-        document.getElementById('quote-total-final').textContent = '$0.00';
-        return;
-      }
-
-      let totalCost = 0;
-
-      container.innerHTML = quoteCart.map(function(item) {
-        const lineCost = item.price * item.qty;
-        const lineClient = lineCost * multiplier;
-        totalCost += lineCost;
-
-        return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">' +
-          '<div class="flex justify-between items-start gap-2">' +
-            '<div class="text-xs font-bold text-slate-100 leading-snug">' + escapeHTML(item.name) + '</div>' +
-            '<button type="button" onclick="updateQuoteQty(\'' + escapeJS(item.id) + '\', -999)" class="text-slate-500 hover:text-rose-400 text-xs">✕</button>' +
-          '</div>' +
-          '<div class="flex items-center justify-between text-[11px] font-mono">' +
-            '<span class="text-cyan-400">' + escapeHTML(item.supplier) + ' • Base: $' + item.price.toFixed(2) + '</span>' +
-            '<span class="text-emerald-400 font-bold">PVP: $' + lineClient.toFixed(2) + '</span>' +
-          '</div>' +
-          '<div class="flex items-center justify-between pt-1">' +
-            '<div class="flex items-center gap-2 bg-slate-950 rounded-lg border border-slate-800 px-2 py-0.5">' +
-              '<button type="button" onclick="updateQuoteQty(\'' + escapeJS(item.id) + '\', -1)" class="text-slate-400 hover:text-white font-bold px-1">-</button>' +
-              '<span class="font-mono text-xs text-white">' + item.qty + '</span>' +
-              '<button type="button" onclick="updateQuoteQty(\'' + escapeJS(item.id) + '\', 1)" class="text-slate-400 hover:text-white font-bold px-1">+</button>' +
-            '</div>' +
-            '<span class="text-[11px] font-mono text-slate-400">Subtotal costo: $' + lineCost.toFixed(2) + '</span>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-
-      const totalFinal = totalCost * multiplier;
-      const totalProfit = totalFinal - totalCost;
-
-      document.getElementById('quote-total-cost').textContent = '$' + totalCost.toFixed(2);
-      document.getElementById('quote-total-profit').textContent = '+$' + totalProfit.toFixed(2) + ' (' + globalMargin + '%)';
-      document.getElementById('quote-total-final').textContent = '$' + totalFinal.toFixed(2);
-    }
-
-    // ==================== WHATSAPP COPY HELPERS ====================
-    function copyBestDealWhatsApp() {
-      if (!currentBestDeal) return;
-      const multiplier = 1 + (globalMargin / 100);
-      const pvp = (currentBestDeal.price * multiplier).toFixed(2);
-      const text = '*TECNISEVEN — Cotización Rápida* 💻⚡\n\n🔹 *' + currentBestDeal.name + '*\n💲 Precio: *$' + pvp + '*\n\n_Disponible para entrega inmediata / envío nacional._';
-      copyText(text, 'Copiado para WhatsApp (con +' + globalMargin + '% margen)');
-    }
-
-    function copyFullQuoteWhatsApp() {
-      if (quoteCart.length === 0) return;
-      const multiplier = 1 + (globalMargin / 100);
-      let totalFinal = 0;
-
-      const lines = quoteCart.map(function(item) {
-        const subClient = item.price * item.qty * multiplier;
-        totalFinal += subClient;
-        return '▫️ (' + item.qty + 'x) *' + item.name + '* — $' + subClient.toFixed(2);
-      });
-
-      const msg = '*PRESUPUESTO TECNISEVEN* 🖥️🔥\n\n' + lines.join('\n') + '\n\n💰 *TOTAL: $' + totalFinal.toFixed(2) + '*\n\n_Precios sujetos a disponibilidad._';
-      copyText(msg, '📋 Presupuesto completo copiado al portapapeles');
-    }
-
-    function copyText(text, successMsg) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function() {
-          showToast(successMsg);
-        }).catch(function() {
-          fallbackCopy(text, successMsg);
-        });
-      } else {
-        fallbackCopy(text, successMsg);
-      }
-    }
-
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(successMsg);
-    }
-
-    // ==================== SUPPLIERS MANAGEMENT & BACKUPS ====================
-    function renderSuppliersView() {
-      const grid = document.getElementById('suppliers-grid');
-      const suppliers = Array.from(new Set(inventory.map(function(i) { return i.supplier; }))).sort();
-
-      if (suppliers.length === 0) {
-        grid.innerHTML = '<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No hay proveedores registrados aún.</div>';
-        return;
-      }
-
-      grid.innerHTML = suppliers.map(function(sup) {
-        const items = inventory.filter(function(i) { return i.supplier === sup; });
-        const latest = items.reduce(function(a, b) {
-          return new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b;
-        });
-        const freshness = getFreshnessBadge(latest.updatedAt);
-
-        return '<div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">' +
-          '<div class="space-y-2">' +
-            '<div class="flex items-center justify-between">' +
-              '<span class="text-xs font-mono px-2.5 py-0.5 rounded-full ' + freshness.classes + '">' + freshness.label + '</span>' +
-              '<span class="text-xs font-mono text-slate-400">' + items.length + ' productos</span>' +
-            '</div>' +
-            '<h3 class="text-lg font-extrabold text-white">🏢 ' + escapeHTML(sup) + '</h3>' +
-            '<p class="text-xs text-slate-400 font-mono">Actualizado: ' + new Date(latest.updatedAt).toLocaleString() + '</p>' +
-          '</div>' +
-          '<div class="flex items-center gap-2 pt-3 border-t border-slate-800">' +
-            '<button type="button" onclick="quickUpdateSupplier(\'' + escapeJS(sup) + '\')" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30 transition-all">🔄 Actualizar Lista</button>' +
-            '<button type="button" onclick="deleteSupplier(\'' + escapeJS(sup) + '\')" class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30 transition-all">Eliminar</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-    }
-
-    function quickUpdateSupplier(supName) {
-      switchTab('import');
-      document.getElementById('import-supplier-name').value = supName;
-      document.getElementById('import-raw-text').focus();
-    }
-
-    function deleteSupplier(supName) {
-      if (!confirm('¿Eliminar todos los productos de ' + supName + '?')) return;
-      inventory = inventory.filter(function(i) { return i.supplier !== supName; });
-      saveToStorage();
-      refreshUI();
-      renderSuppliersView();
-      showToast('Proveedor ' + supName + ' eliminado');
-    }
-
-    function clearAllDatabase() {
-      if (!confirm('¿Seguro que deseas borrar toda la base de datos local?')) return;
-      inventory = [];
-      saveToStorage();
-      refreshUI();
-      renderSuppliersView();
-      showToast('Base de datos limpiada');
-    }
-
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(inventory, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'tecniseven_proveedores_' + new Date().toISOString().slice(0, 10) + '.json';
-      a.click();
-    }
-
-    function exportCSV() {
-      if (inventory.length === 0) return showToast('No hay datos para exportar');
-      const header = 'Proveedor,Categoria,Producto,Precio_USD,Fecha_Actualizacion\n';
-      const rows = inventory.map(function(i) {
-        return '"' + i.supplier.replace(/"/g, '""') + '","' + i.category + '","' + i.name.replace(/"/g, '""') + '",' + i.price.toFixed(2) + ',"' + i.updatedAt + '"';
-      }).join('\n');
-      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'tecniseven_precios_' + new Date().toISOString().slice(0, 10) + '.csv';
-      a.click();
-    }
-
-    function importBackupJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (Array.isArray(data)) {
-            inventory = data;
-            saveToStorage();
-            refreshUI();
-            renderSuppliersView();
-            showToast('✅ Respaldo restaurado (' + data.length + ' items)');
-          }
-        } catch (err) {
-          showToast('❌ Archivo JSON inválido');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // ==================== DEMO DATA ====================
-    function loadDemoData() {
-      const now = new Date();
-      const twoDaysAgo = new Date(now.getTime() - 2 * 86400000).toISOString();
-      const fiveDaysAgo = new Date(now.getTime() - 5 * 86400000).toISOString();
-      const todayISO = now.toISOString();
-
-      inventory = [
-        { id: 'd1', name: 'PROCESADOR AMD RYZEN 3 3200G 4-CORE AM4 CON GRAFICOS VEGA 8', price: 66.50, category: 'Procesadores', supplier: 'DISTRI-TECH CARACAS', updatedAt: todayISO },
-        { id: 'd2', name: 'AMD RYZEN 3 3200G BOX', price: 71.00, category: 'Procesadores', supplier: 'IMPORTADORA PC-PRO', updatedAt: twoDaysAgo },
-        { id: 'd3', name: 'PROCESADOR RYZEN 3 3200G OEM SIN CAJA', price: 64.00, category: 'Procesadores', supplier: 'MAYORISTA COMPUNET', updatedAt: fiveDaysAgo },
-        { id: 'd4', name: 'PROCESADOR AMD RYZEN 5 5600G 6-CORE AM4', price: 122.00, category: 'Procesadores', supplier: 'DISTRI-TECH CARACAS', updatedAt: todayISO },
-        { id: 'd5', name: 'AMD RYZEN 5 5600G BOX', price: 126.00, category: 'Procesadores', supplier: 'IMPORTADORA PC-PRO', updatedAt: twoDaysAgo },
-        { id: 'd6', name: 'MOTHERBOARD MSI B550M PRO-VDH WIFI AM4', price: 108.00, category: 'Motherboards', supplier: 'DISTRI-TECH CARACAS', updatedAt: todayISO },
-        { id: 'd7', name: 'TARJETA MADRE ASUS PRIME A520M-K AM4', price: 65.00, category: 'Motherboards', supplier: 'IMPORTADORA PC-PRO', updatedAt: todayISO },
-        { id: 'd8', name: 'MEMORIA RAM DDR4 16GB (2X8GB) 3200MHZ CORSAIR VENGEANCE LPX', price: 37.50, category: 'Memorias RAM', supplier: 'DISTRI-TECH CARACAS', updatedAt: todayISO },
-        { id: 'd9', name: 'SSD NVME 1TB KINGSTON NV2 PCIE 4.0 M.2', price: 59.00, category: 'Almacenamiento', supplier: 'MAYORISTA COMPUNET', updatedAt: twoDaysAgo },
-        { id: 'd10', name: 'TARJETA DE VIDEO MSI RTX 4060 VENTUS 2X BLACK 8GB OC', price: 312.00, category: 'Tarjetas Gráficas', supplier: 'IMPORTADORA PC-PRO', updatedAt: todayISO },
-        { id: 'd11', name: 'FUENTE DE PODER EVGA 600W 80 PLUS BRONZE', price: 54.00, category: 'Fuentes de Poder', supplier: 'DISTRI-TECH CARACAS', updatedAt: todayISO }
-      ];
-
-      saveToStorage();
-      refreshUI();
-      switchTab('search');
-      document.getElementById('search-input').value = '3200G';
-      handleSearch();
-      showToast('⚡ Datos de ejemplo cargados (Probando búsqueda: 3200G)');
-    }
-
-    // ==================== DATE & FORMATTING UTILS ====================
-    function getFreshnessBadge(isoDate) {
-      const diffHours = (new Date() - new Date(isoDate)) / (1000 * 60 * 60);
-      if (diffHours < 24) {
-        return { label: 'Hoy', classes: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30', dot: 'bg-emerald-400' };
-      } else if (diffHours < 96) {
-        const days = Math.floor(diffHours / 24);
-        return { label: 'Hace ' + days + 'd', classes: 'bg-amber-500/15 text-amber-300 border border-amber-500/30', dot: 'bg-amber-400' };
-      } else {
-        const days = Math.floor(diffHours / 24);
-        return { label: 'Hace ' + days + 'd', classes: 'bg-rose-500/15 text-rose-300 border border-rose-500/30', dot: 'bg-rose-500' };
-      }
-    }
-
-    function formatRelativeDate(isoDate) {
-      const d = new Date(isoDate);
-      const diffHours = (new Date() - d) / (1000 * 60 * 60);
-      if (diffHours < 1) return 'Hace unos minutos';
-      if (diffHours < 24) return 'Hoy, ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      return d.toLocaleDateString([], { day: '2-digit', month: 'short' });
-    }
-
-    function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, function(m) {
-        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
-      });
-    }
-
-    function escapeJS(str) {
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function() {
-        toast.classList.add('translate-y-20', 'opacity-0');
-      }, 2800);
-    }
-  </script>
-</body>
-</html>
+  }
+  if (!show) {
+    banner.classList.add('hidden');
+    return;
+  }
+  banner.classList.remove('hidden');
+  banner.textContent = 'No se encontró coincidencia exacta para "' + term + '". Mostrando componentes similares y coincidencias parciales:';
+}
+
+// Detección ampliada de categorías de hardware
+function detectCategory(name) {
+  const n = normalizeText(name).toUpperCase();
+  if (/\b(RYZEN|INTEL|CORE I3|CORE I5|CORE I7|CORE I9|ATHLON|CELERON|PENTIUM|XEON|PROCESADOR|CPU)\b/.test(n)) return 'Procesadores';
+  if (/\b(RTX|GTX|RADEON|RX\s?\d{3,4}|ARC\s?A\d{3}|GRAFICA|TARJETA DE VIDEO|GPU|GEFORCE)\b/.test(n)) return 'Tarjetas Gráficas';
+  if (/\b(A320|A520|B450|B550|X570|A620|B650|X670|X870|H510|H610|B660|B760|Z690|Z790|MOTHERBOARD|PLACA|TARJETA MADRE)\b/.test(n)) return 'Motherboards';
+  if (/\b(DDR4|DDR5|DDR3|RAM|MEMORIA|SODIMM|3200MHZ|3600MHZ|5200MHZ|5600MHZ|6000MHZ)\b/.test(n)) return 'Memorias RAM';
+  if (/\b(SSD|NVME|M2|SATA|DISCO|HDD|1TB|2TB|4TB|500GB|512GB|480GB|240GB|256GB)\b/.test(n)) return 'Almacenamiento';
+  if (/\b(FUENTE|PSU|80 PLUS|WATTS|500W|550W|600W|650W|700W|750W|850W|1000W|1200W)\b/.test(n)) return 'Fuentes de Poder';
+  if (/\b(COOLER|ENFRIAMIENTO|LIQUIDA|AIO|DISIPADOR|FAN|VENTILADOR|PASTA TERMICA)\b/.test(n)) return 'Refrigeración';
+  if (/\b(CASE|GABINETE|CHASIS|TORRE|MID TOWER)\b/.test(n)) return 'Cases / Gabinetes';
+  if (/\b(MONITOR|PANTALLA|144HZ|165HZ|180HZ|240HZ|IPS|CURVO)\b/.test(n)) return 'Monitores';
+  if (/\b(TECLADO|MOUSE|AUDIFONO|HEADSET|COMBO|MICROFONO|WEBCAM|PAD)\b/.test(n)) return 'Periféricos';
+  if (/\b(LAPTOP|NOTEBOOK|PORTATIL)\b/.test(n)) return 'Laptops';
+  return 'Otros / Componentes';
+}
