@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TECNISEVEN | Terminal v3.5 — Comparador & Cotizador</title>
+  <title>TECNISEVEN | Terminal v3.6 - Comparador y Cotizador</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -27,7 +27,7 @@
           }
         }
       }
-    }
+    };
   </script>
   <style>
     body {
@@ -83,10 +83,10 @@
               TECNISEVEN
             </h1>
             <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-              TERMINAL v3.5
+              TERMINAL v3.6
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Comparador Multi-Proveedor & Cotizador de Armados</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Comparador Multi-Proveedor y Cotizador de Armados</p>
         </div>
       </div>
 
@@ -127,11 +127,11 @@
           <span>PROVEEDORES: <strong id="stat-total-suppliers" class="text-cyan-400">0</strong></span>
         </div>
         <div class="hidden md:block">
-          <span>ÚLTIMA CARGA: <strong id="stat-last-update" class="text-slate-200">Sin datos</strong></span>
+          <span>ULTIMA CARGA: <strong id="stat-last-update" class="text-slate-200">Sin datos</strong></span>
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <span class="hidden sm:inline text-[11px] text-slate-500">Atajos: <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">/</kbd> Buscar • <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">Esc</kbd> Limpiar</span>
+        <span class="hidden sm:inline text-[11px] text-slate-500">Atajos: <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">/</kbd> Buscar - <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">Esc</kbd> Limpiar</span>
         <button type="button" onclick="loadDemoData()" class="lg:hidden text-amber-400 underline">Cargar Demo</button>
       </div>
     </div>
@@ -149,7 +149,7 @@
               type="text"
               id="search-input"
               oninput="handleSearch()"
-              placeholder="Buscar componente... Ej: Ryzen 3 3200G, r3 3200, RTX 4060, B550M, NVMe 1TB..."
+              placeholder="Buscar componente... Ej: Ryzen 3 3200G, r3 3200, RTX 4060, B550M, NVMe 1TB"
               class="w-full pl-4 pr-20 py-3.5 bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 rounded-xl text-sm sm:text-base text-white placeholder-slate-500 outline-none transition-all font-medium"
             />
             <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 my-auto h-7 px-2.5 text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors">
@@ -165,7 +165,7 @@
             <select id="sort-order" onchange="handleSearch()" class="bg-slate-950 border border-slate-700/80 text-slate-200 text-xs sm:text-sm rounded-xl px-3.5 py-3.5 outline-none focus:border-cyan-400">
               <option value="price-asc">Menor a Mayor Precio</option>
               <option value="price-desc">Mayor a Menor Precio</option>
-              <option value="date-desc">Más Recientes</option>
+              <option value="date-desc">Mas Recientes</option>
             </select>
 
             <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
@@ -231,7 +231,7 @@
             <thead>
               <tr class="border-b border-slate-800 bg-slate-950/90 text-[11px] font-mono uppercase text-slate-400">
                 <th class="py-3 px-4">Producto</th>
-                <th class="py-3 px-3">Categoría</th>
+                <th class="py-3 px-3">Categoria</th>
                 <th class="py-3 px-3">Proveedor / Lista</th>
                 <th class="py-3 px-3">Actualizado</th>
                 <th class="py-3 px-4 text-right">Precios ($)</th>
@@ -246,7 +246,7 @@
       <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center space-y-4">
         <h3 class="text-lg font-bold text-white">No hay productos para mostrar</h3>
         <p class="text-sm text-slate-400 max-w-md mx-auto">
-          Ve a <strong>Cargar Listas</strong> para subir Excel/PDF/TXT o pegar varias listas, o carga los datos de ejemplo.
+          Ve a <strong>Cargar Listas</strong> para subir Excel, PDF, TXT o pegar varias listas, o carga los datos de ejemplo.
         </p>
         <div class="flex justify-center gap-3 pt-2">
           <button type="button" onclick="switchTab('import')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">
@@ -259,14 +259,14 @@
       </div>
     </section>
 
-    <!-- VIEW 2: IMPORT (EXCEL / PDF / TXT / MULTI) -->
+    <!-- VIEW 2: IMPORT -->
     <section id="view-import" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-bold text-white">Importar / Actualizar Listas</h2>
-              <p class="text-xs text-slate-400">Acepta múltiples archivos .XLSX, .XLS, .CSV, .PDF, .TXT o texto pegado</p>
+              <p class="text-xs text-slate-400">Acepta multiples archivos .XLSX, .XLS, .CSV, .PDF, .TXT o texto pegado</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="fillSampleMultiImportText()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 border border-amber-500/30">
@@ -295,7 +295,7 @@
               <datalist id="existing-suppliers-datalist"></datalist>
             </div>
             <div>
-              <label class="block text-xs font-mono text-slate-400 mb-1">MODO DE ACTUALIZACIÓN</label>
+              <label class="block text-xs font-mono text-slate-400 mb-1">MODO DE ACTUALIZACION</label>
               <select id="import-mode" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-sm text-slate-200 outline-none">
                 <option value="replace">Reemplazar lista anterior de cada proveedor</option>
                 <option value="append">Agregar / sumar sin borrar anteriores</option>
@@ -305,7 +305,7 @@
 
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <label class="text-xs font-mono text-slate-400">PEGA 1 O VARIAS LISTAS AQUÍ</label>
+              <label class="text-xs font-mono text-slate-400">PEGA 1 O VARIAS LISTAS AQUI</label>
               <div class="flex items-center gap-3">
                 <button type="button" onclick="insertSupplierSeparator()" class="text-[11px] font-mono text-cyan-400 hover:text-cyan-300">+ Separar proveedor</button>
                 <button type="button" onclick="clearImportText()" class="text-[11px] text-slate-400 hover:text-rose-400">Limpiar</button>
@@ -315,9 +315,7 @@
               id="import-raw-text"
               rows="12"
               oninput="previewImport()"
-              placeholder="=== PROVEEDOR: DISTRI-TECH ===
-Ryzen 3 3200G AM4 - $66.50 / PVP $79.00
-SSD NVMe 1TB Kingston NV2	58.50"
+              placeholder="=== PROVEEDOR: DISTRI-TECH === / Ryzen 3 3200G AM4 - $66.50 / PVP $79.00"
               class="w-full p-3.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-xs sm:text-sm font-mono text-slate-200 placeholder-slate-600 outline-none leading-relaxed"
             ></textarea>
           </div>
@@ -334,16 +332,16 @@ SSD NVMe 1TB Kingston NV2	58.50"
           <div class="flex items-center justify-between pb-3 border-b border-slate-800">
             <div>
               <h3 class="text-base font-bold text-white">Vista Previa Multi-Lista</h3>
-              <p class="text-xs text-slate-400">Verifica proveedor, múltiples precios y líneas limpias</p>
+              <p class="text-xs text-slate-400">Verifica proveedor, multiples precios y lineas limpias</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-300 border border-purple-500/30 text-[11px] font-mono">
-              AUTO-PARSER v3.5
+              AUTO-PARSER v3.6
             </span>
           </div>
 
           <div id="import-preview-list" class="flex-1 overflow-y-auto max-h-[470px] divide-y divide-slate-800/60 mt-2">
             <div class="py-16 text-center text-xs text-slate-500 font-mono">
-              Sube archivos Excel/PDF/TXT o pega listas para ver la extracción...
+              Sube archivos Excel, PDF, TXT o pega listas para ver la extraccion.
             </div>
           </div>
         </div>
@@ -354,7 +352,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
     <section id="view-suppliers" class="hidden space-y-6">
       <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-lg font-bold text-white">Dónde Están las Listas & Proveedores</h2>
+          <h2 class="text-lg font-bold text-white">Donde Estan las Listas y Proveedores</h2>
           <p class="text-xs text-slate-400">Guardado en navegador (<code>localStorage</code>: <code>tecniseven_terminal_v3_items</code>)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
@@ -393,7 +391,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
               <tr class="border-b border-slate-800 text-slate-400 font-mono">
                 <th class="py-2 px-3">Producto</th>
                 <th class="py-2 px-3">Precios detectados</th>
-                <th class="py-2 px-3">Línea original</th>
+                <th class="py-2 px-3">Linea original</th>
               </tr>
             </thead>
             <tbody id="inspector-tbody" class="divide-y divide-slate-800/60"></tbody>
@@ -408,10 +406,10 @@ SSD NVMe 1TB Kingston NV2	58.50"
   <aside id="quote-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-slate-950 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
     <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
       <div>
-        <h3 class="font-extrabold text-base text-white">Cotizador Rápido TECNISEVEN</h3>
+        <h3 class="font-extrabold text-base text-white">Cotizador Rapido TECNISEVEN</h3>
         <p class="text-[11px] text-slate-400">Margen global sobre componentes</p>
       </div>
-      <button type="button" onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      <button type="button" onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">x</button>
     </div>
 
     <div class="p-4 bg-slate-900/50 border-b border-slate-800 space-y-2">
@@ -455,7 +453,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
           Vaciar Lista
         </button>
         <button type="button" onclick="copyFullQuoteWhatsApp()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs">
-          Copiar Cotización WA
+          Copiar Cotizacion WA
         </button>
       </div>
     </div>
@@ -464,7 +462,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="bg-slate-900 border border-cyan-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
-      <span id="toast-msg">Operación completada</span>
+      <span id="toast-msg">Operacion completada</span>
     </div>
   </div>
 
@@ -596,15 +594,15 @@ SSD NVMe 1TB Kingston NV2	58.50"
     function detectCategory(name) {
       var n = normalizeText(name).toUpperCase();
       if (/\b(RYZEN|INTEL|CORE I3|CORE I5|CORE I7|CORE I9|ATHLON|CELERON|PENTIUM|XEON|PROCESADOR|CPU)\b/.test(n)) return 'Procesadores';
-      if (/\b(RTX|GTX|RADEON|RX\s?\d{3,4}|ARC\s?A\d{3}|GRAFICA|TARJETA DE VIDEO|GPU|GEFORCE)\b/.test(n)) return 'Tarjetas Gráficas';
+      if (/\b(RTX|GTX|RADEON|RX\s?\d{3,4}|ARC\s?A\d{3}|GRAFICA|TARJETA DE VIDEO|GPU|GEFORCE)\b/.test(n)) return 'Tarjetas Graficas';
       if (/\b(A320|A520|B450|B550|X570|A620|B650|X670|X870|H510|H610|B660|B760|Z690|Z790|MOTHERBOARD|PLACA|TARJETA MADRE)\b/.test(n)) return 'Motherboards';
       if (/\b(DDR4|DDR5|DDR3|RAM|MEMORIA|SODIMM|3200MHZ|3600MHZ|5200MHZ|5600MHZ|6000MHZ)\b/.test(n)) return 'Memorias RAM';
       if (/\b(SSD|NVME|M2|SATA|DISCO|HDD|1TB|2TB|4TB|500GB|512GB|480GB|240GB|256GB)\b/.test(n)) return 'Almacenamiento';
       if (/\b(FUENTE|PSU|80 PLUS|WATTS|500W|600W|650W|700W|750W|850W|1000W|1200W)\b/.test(n)) return 'Fuentes de Poder';
-      if (/\b(COOLER|ENFRIAMIENTO|LIQUIDA|AIO|DISIPADOR|FAN|VENTILADOR|PASTA TERMICA)\b/.test(n)) return 'Refrigeración';
+      if (/\b(COOLER|ENFRIAMIENTO|LIQUIDA|AIO|DISIPADOR|FAN|VENTILADOR|PASTA TERMICA)\b/.test(n)) return 'Refrigeracion';
       if (/\b(CASE|GABINETE|CHASIS|TORRE|MID TOWER)\b/.test(n)) return 'Cases / Gabinetes';
       if (/\b(MONITOR|PANTALLA|144HZ|165HZ|180HZ|240HZ|IPS|CURVO)\b/.test(n)) return 'Monitores';
-      if (/\b(TECLADO|MOUSE|AUDIFONO|HEADSET|COMBO|MICROFONO|WEBCAM|PAD)\b/.test(n)) return 'Periféricos';
+      if (/\b(TECLADO|MOUSE|AUDIFONO|HEADSET|COMBO|MICROFONO|WEBCAM|PAD)\b/.test(n)) return 'Perifericos';
       if (/\b(LAPTOP|NOTEBOOK|PORTATIL)\b/.test(n)) return 'Laptops';
       return 'Otros / Componentes';
     }
@@ -753,7 +751,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
 
       if (looksLikeBinaryGarbage(raw)) {
         document.getElementById('preview-count-label').textContent = '0 productos (archivo binario)';
-        container.innerHTML = '<div class="py-12 text-center text-xs text-rose-300 font-mono">Se detectó contenido binario de Excel sin parsear. Usa "Subir Excel / PDF / TXT" o limpia el texto.</div>';
+        container.innerHTML = '<div class="py-12 text-center text-xs text-rose-300 font-mono">Se detecto contenido binario de Excel sin parsear. Usa "Subir Excel / PDF / TXT".</div>';
         return;
       }
 
@@ -762,11 +760,11 @@ SSD NVMe 1TB Kingston NV2	58.50"
       document.getElementById('preview-count-label').textContent = items.length + ' productos en ' + listsCount + ' lista(s)';
 
       if (!raw.trim()) {
-        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Sube archivos Excel/PDF/TXT o pega listas para ver la extracción...</div>';
+        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Sube archivos Excel, PDF, TXT o pega listas para ver la extraccion.</div>';
         return;
       }
       if (items.length === 0) {
-        container.innerHTML = '<div class="py-16 text-center text-xs text-amber-400 font-mono">No se detectaron líneas con precios válidos.</div>';
+        container.innerHTML = '<div class="py-16 text-center text-xs text-amber-400 font-mono">No se detectaron lineas con precios validos.</div>';
         return;
       }
 
@@ -803,7 +801,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
     }
 
     function parseExcelBuffer(buffer, baseSupplier) {
-      if (!window.XLSX) throw new Error('No cargó SheetJS (XLSX). Revisa tu conexión a internet.');
+      if (!window.XLSX) throw new Error('No cargo SheetJS (XLSX). Revisa tu conexion a internet.');
       var wb = XLSX.read(buffer, { type: 'array' });
       var blocks = [];
       wb.SheetNames.forEach(function (sheetName) {
@@ -821,7 +819,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
     }
 
     function parsePdfBuffer(buffer, baseSupplier) {
-      if (!window.pdfjsLib) throw new Error('No cargó PDF.js. Revisa tu conexión a internet.');
+      if (!window.pdfjsLib) throw new Error('No cargo PDF.js. Revisa tu conexion a internet.');
       return window.pdfjsLib.getDocument({ data: buffer }).promise.then(function (pdf) {
         var pagePromises = [];
         for (var p = 1; p <= pdf.numPages; p++) {
@@ -894,7 +892,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
 
         var parsedItems = parseRawLines(rawText, defaultSup);
         if (parsedItems.length === 0) {
-          showImportError('No se detectaron productos con precio válido.');
+          showImportError('No se detectaron productos con precio valido.');
           return;
         }
 
@@ -995,7 +993,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
       if (!banner) return;
       if (!show) { banner.classList.add('hidden'); banner.textContent = ''; return; }
       banner.classList.remove('hidden');
-      banner.textContent = 'No se encontró coincidencia exacta para "' + term + '". Mostrando componentes similares:';
+      banner.textContent = 'No se encontro coincidencia exacta para "' + term + '". Mostrando componentes similares:';
     }
 
     function handleSearch() {
@@ -1053,12 +1051,12 @@ SSD NVMe 1TB Kingston NV2	58.50"
         document.getElementById('best-deal-title').textContent = cheapest.name;
         document.getElementById('best-deal-supplier').textContent = cheapest.supplier;
         document.getElementById('best-deal-price').textContent = '$' + cheapest.price.toFixed(2);
-        document.getElementById('best-deal-freshness').textContent = '• ' + formatRelativeDate(cheapest.updatedAt);
+        document.getElementById('best-deal-freshness').textContent = '- ' + formatRelativeDate(cheapest.updatedAt);
         if (items.length > 1) {
           var sorted = items.slice().sort(function (a, b) { return a.price - b.price; });
           var diff = sorted[1].price - cheapest.price;
           document.getElementById('best-deal-savings').textContent = diff > 0 ? '(Ahorras $' + diff.toFixed(2) + ' vs ' + sorted[1].supplier + ')' : '(Empate)';
-        } else document.getElementById('best-deal-savings').textContent = '(Único proveedor)';
+        } else document.getElementById('best-deal-savings').textContent = '(Unico proveedor)';
       } else banner.classList.add('hidden');
 
       if (displayMode === 'cards') {
@@ -1070,7 +1068,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
           return '<div class="' + (isCheapest ? 'best-card' : 'glass-card') + ' rounded-2xl p-4 flex flex-col justify-between gap-3">' +
             '<div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">' + escapeHTML(item.category) + '</span><span class="text-[11px] font-mono px-2 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span></div>' +
             '<h3 class="font-bold text-sm sm:text-base text-white leading-snug">' + escapeHTML(item.name) + '</h3>' +
-            '<div class="flex items-center justify-between text-xs text-slate-400"><button type="button" data-sup="' + escapeAttr(item.supplier) + '" onclick="switchTab(\'suppliers\'); inspectSupplier(this.dataset.sup);" class="font-semibold text-cyan-300 hover:underline">' + escapeHTML(item.supplier) + '</button>' + (isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">MÁS ECONÓMICO</span>' : '') + '</div></div>' +
+            '<div class="flex items-center justify-between text-xs text-slate-400"><button type="button" data-sup="' + escapeAttr(item.supplier) + '" onclick="switchTab(\'suppliers\'); inspectSupplier(this.dataset.sup);" class="font-semibold text-cyan-300 hover:underline">' + escapeHTML(item.supplier) + '</button>' + (isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">MAS ECONOMICO</span>' : '') + '</div></div>' +
             '<div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">' +
             (isSearching && items.length > 1 ? '<div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (isCheapest ? 'bg-emerald-400' : 'bg-cyan-500/70') + '" style="width:' + pct + '%"></div></div>' : '') +
             '<div class="flex items-center justify-between gap-2"><div><div class="text-[10px] font-mono text-slate-500">PRECIOS</div><div class="text-base sm:text-lg font-mono font-extrabold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">' + escapeHTML(formatPricesList(item)) + '</div></div>' +
@@ -1096,7 +1094,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
     }
 
     function toggleQuoteDrawer() { var d = document.getElementById('quote-drawer'), b = document.getElementById('quote-drawer-backdrop'), c = d.classList.contains('translate-x-full'); d.classList.toggle('translate-x-full', !c); b.classList.toggle('hidden', !c); if (c) renderQuoteDrawer(); }
-    function addToQuote(id) { var item = inventory.find(function (i) { return i.id === id; }); if (!item) return; var ex = quoteCart.find(function (q) { return q.id === id; }); if (ex) ex.qty += 1; else quoteCart.push(Object.assign({}, item, { qty: 1 })); updateQuoteBadge(); renderQuoteDrawer(); showToast('Añadido al cotizador'); }
+    function addToQuote(id) { var item = inventory.find(function (i) { return i.id === id; }); if (!item) return; var ex = quoteCart.find(function (q) { return q.id === id; }); if (ex) ex.qty += 1; else quoteCart.push(Object.assign({}, item, { qty: 1 })); updateQuoteBadge(); renderQuoteDrawer(); showToast('Anadido al cotizador'); }
     function addBestDealToQuote() { if (currentBestDeal) addToQuote(currentBestDeal.id); }
     function updateQuoteQty(id, delta) { var idx = quoteCart.findIndex(function (q) { return q.id === id; }); if (idx === -1) return; quoteCart[idx].qty += delta; if (quoteCart[idx].qty <= 0) quoteCart.splice(idx, 1); updateQuoteBadge(); renderQuoteDrawer(); }
     function clearQuote() { quoteCart = []; updateQuoteBadge(); renderQuoteDrawer(); }
@@ -1107,11 +1105,11 @@ SSD NVMe 1TB Kingston NV2	58.50"
 
     function renderQuoteDrawer() {
       var container = document.getElementById('quote-items-container'), mult = 1 + (globalMargin / 100);
-      if (quoteCart.length === 0) { container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Cotizador vacío.</div>'; document.getElementById('quote-total-cost').textContent = '$0.00'; document.getElementById('quote-total-profit').textContent = '+$0.00'; document.getElementById('quote-total-final').textContent = '$0.00'; return; }
+      if (quoteCart.length === 0) { container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Cotizador vacio.</div>'; document.getElementById('quote-total-cost').textContent = '$0.00'; document.getElementById('quote-total-profit').textContent = '+$0.00'; document.getElementById('quote-total-final').textContent = '$0.00'; return; }
       var totalCost = 0;
       container.innerHTML = quoteCart.map(function (item) {
         var subCost = item.price * item.qty, subClient = subCost * mult; totalCost += subCost;
-        return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><div class="text-xs font-bold text-slate-100">' + escapeHTML(item.name) + '</div><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -999)" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></div><div class="flex items-center justify-between text-[11px] font-mono"><span class="text-cyan-400">' + escapeHTML(item.supplier) + ' • $' + item.price.toFixed(2) + '</span><span class="text-emerald-400 font-bold">PVP: $' + subClient.toFixed(2) + '</span></div><div class="flex items-center gap-2"><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">-</button><span class="font-mono text-xs">' + item.qty + '</span><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', 1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">+</button></div></div>';
+        return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><div class="text-xs font-bold text-slate-100">' + escapeHTML(item.name) + '</div><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -999)" class="text-slate-500 hover:text-rose-400 text-xs">x</button></div><div class="flex items-center justify-between text-[11px] font-mono"><span class="text-cyan-400">' + escapeHTML(item.supplier) + ' - $' + item.price.toFixed(2) + '</span><span class="text-emerald-400 font-bold">PVP: $' + subClient.toFixed(2) + '</span></div><div class="flex items-center gap-2"><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">-</button><span class="font-mono text-xs">' + item.qty + '</span><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', 1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">+</button></div></div>';
       }).join('');
       var totalFinal = totalCost * mult;
       document.getElementById('quote-total-cost').textContent = '$' + totalCost.toFixed(2);
@@ -1125,7 +1123,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
     function renderSuppliersView() {
       var grid = document.getElementById('suppliers-grid');
       var suppliers = Array.from(new Set(inventory.map(function (i) { return i.supplier; }))).sort();
-      if (suppliers.length === 0) { grid.innerHTML = '<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No hay proveedores registrados aún.</div>'; return; }
+      if (suppliers.length === 0) { grid.innerHTML = '<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No hay proveedores registrados aun.</div>'; return; }
       grid.innerHTML = suppliers.map(function (sup) {
         var items = inventory.filter(function (i) { return i.supplier === sup; });
         var latest = items.reduce(function (a, b) { return new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b; });
@@ -1135,11 +1133,11 @@ SSD NVMe 1TB Kingston NV2	58.50"
     }
 
     function inspectSupplier(supName) { inspectedSupplier = supName; document.getElementById('supplier-inspector').classList.remove('hidden'); document.getElementById('inspector-title').textContent = 'Lista cargada: ' + supName; document.getElementById('inspector-filter').value = ''; filterInspectorRows(); }
-    function filterInspectorRows() { var q = (document.getElementById('inspector-filter').value || '').trim().toLowerCase(); var rows = inventory.filter(function (i) { return i.supplier === inspectedSupplier && (!q || (i.name + ' ' + (i.rawLine || '')).toLowerCase().indexOf(q) > -1); }); document.getElementById('inspector-meta').textContent = rows.length + ' línea(s) • Clave local: ' + STORAGE_KEY; document.getElementById('inspector-tbody').innerHTML = rows.map(function (r) { return '<tr><td class="py-2 px-3 font-medium text-white">' + escapeHTML(r.name) + '</td><td class="py-2 px-3 font-mono text-emerald-400">' + escapeHTML(formatPricesList(r)) + '</td><td class="py-2 px-3 font-mono text-slate-400">' + escapeHTML(r.rawLine || '') + '</td></tr>'; }).join(''); }
+    function filterInspectorRows() { var q = (document.getElementById('inspector-filter').value || '').trim().toLowerCase(); var rows = inventory.filter(function (i) { return i.supplier === inspectedSupplier && (!q || (i.name + ' ' + (i.rawLine || '')).toLowerCase().indexOf(q) > -1); }); document.getElementById('inspector-meta').textContent = rows.length + ' linea(s) - Clave local: ' + STORAGE_KEY; document.getElementById('inspector-tbody').innerHTML = rows.map(function (r) { return '<tr><td class="py-2 px-3 font-medium text-white">' + escapeHTML(r.name) + '</td><td class="py-2 px-3 font-mono text-emerald-400">' + escapeHTML(formatPricesList(r)) + '</td><td class="py-2 px-3 font-mono text-slate-400">' + escapeHTML(r.rawLine || '') + '</td></tr>'; }).join(''); }
     function closeInspector() { document.getElementById('supplier-inspector').classList.add('hidden'); inspectedSupplier = ''; }
     function quickUpdateSupplier(supName) { switchTab('import'); document.getElementById('import-supplier-name').value = supName; document.getElementById('import-raw-text').focus(); }
-    function deleteSupplier(supName) { if (!confirm('¿Eliminar todos los productos de ' + supName + '?')) return; inventory = inventory.filter(function (i) { return i.supplier !== supName; }); saveToStorage(); refreshUI(); renderSuppliersView(); closeInspector(); showToast('Proveedor eliminado'); }
-    function clearAllDatabase() { if (!confirm('¿Borrar toda la base de datos local?')) return; inventory = []; saveToStorage(); refreshUI(); renderSuppliersView(); closeInspector(); showToast('Base limpiada'); }
+    function deleteSupplier(supName) { if (!confirm('Eliminar todos los productos de ' + supName + '?')) return; inventory = inventory.filter(function (i) { return i.supplier !== supName; }); saveToStorage(); refreshUI(); renderSuppliersView(); closeInspector(); showToast('Proveedor eliminado'); }
+    function clearAllDatabase() { if (!confirm('Borrar toda la base de datos local?')) return; inventory = []; saveToStorage(); refreshUI(); renderSuppliersView(); closeInspector(); showToast('Base limpiada'); }
 
     function exportBackupJSON() { var blob = new Blob([JSON.stringify(inventory, null, 2)], { type: 'application/json' }); var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tecniseven_proveedores.json'; a.click(); }
     function exportXLSX() {
@@ -1155,7 +1153,7 @@ SSD NVMe 1TB Kingston NV2	58.50"
     function importBackupJSON(event) {
       var file = event.target.files && event.target.files[0]; if (!file) return;
       var reader = new FileReader();
-      reader.onload = function (e) { try { var data = JSON.parse(e.target.result); if (Array.isArray(data)) { inventory = data; saveToStorage(); refreshUI(); renderSuppliersView(); showToast('Respaldo restaurado'); } } catch (err) { showToast('JSON inválido'); } };
+      reader.onload = function (e) { try { var data = JSON.parse(e.target.result); if (Array.isArray(data)) { inventory = data; saveToStorage(); refreshUI(); renderSuppliersView(); showToast('Respaldo restaurado'); } } catch (err) { showToast('JSON invalido'); } };
       reader.readAsText(file);
     }
 
