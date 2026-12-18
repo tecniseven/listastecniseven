@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TECNISEVEN | Terminal v3.2 — Comparador & Cotizador</title>
+  <title>TECNISEVEN | Terminal v3.3 — Comparador & Cotizador</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,7 +75,7 @@
               TECNISEVEN
             </h1>
             <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-              TERMINAL v3.2
+              TERMINAL v3.3
             </span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">Comparador Multi-Proveedor &amp; Cotizador de Armados</p>
@@ -224,9 +224,9 @@
               <tr class="border-b border-slate-800 bg-slate-950/90 text-[11px] font-mono uppercase text-slate-400">
                 <th class="py-3 px-4">Producto</th>
                 <th class="py-3 px-3">Categoría</th>
-                <th class="py-3 px-3">Proveedor</th>
+                <th class="py-3 px-3">Proveedor / Lista</th>
                 <th class="py-3 px-3">Actualizado</th>
-                <th class="py-3 px-4 text-right">Costo ($)</th>
+                <th class="py-3 px-4 text-right">Precios ($)</th>
                 <th class="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
@@ -238,11 +238,11 @@
       <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center space-y-4">
         <h3 class="text-lg font-bold text-white">No hay productos para mostrar</h3>
         <p class="text-sm text-slate-400 max-w-md mx-auto">
-          Ve a <strong>Cargar Listas</strong> para pegar la lista de un proveedor o carga los datos de ejemplo.
+          Ve a <strong>Cargar Listas</strong> para pegar una o varias listas de proveedores, o carga los datos de ejemplo.
         </p>
         <div class="flex justify-center gap-3 pt-2">
           <button type="button" onclick="switchTab('import')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">
-            + Cargar Lista de Proveedor
+            + Cargar Listas
           </button>
           <button type="button" onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700">
             Cargar Ejemplo
@@ -251,36 +251,38 @@
       </div>
     </section>
 
-    <!-- VIEW 2: IMPORT -->
+    <!-- VIEW 2: IMPORT (SINGLE & MULTI-LIST) -->
     <section id="view-import" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-bold text-white">Importar / Actualizar Lista</h2>
-              <p class="text-xs text-slate-400">Soporta WhatsApp, Excel pegado por columnas, .TXT o .CSV</p>
+              <h2 class="text-lg font-bold text-white">Importar / Actualizar Listas</h2>
+              <p class="text-xs text-slate-400">Sube varios archivos (.TXT, .CSV) o pega varias listas separadas por proveedor</p>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="fillSampleImportText()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 border border-amber-500/30">
-                Pegar ejemplo
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="fillSampleMultiImportText()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 border border-amber-500/30">
+                Pegar ejemplo multi-lista
               </button>
               <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700">
-                Subir archivo
-                <input type="file" accept=".txt,.csv" onchange="handleFileUpload(event)" class="hidden" />
+                Subir varios archivos
+                <input type="file" accept=".txt,.csv" multiple onchange="handleMultiFileUpload(event)" class="hidden" />
               </label>
             </div>
           </div>
 
           <div id="import-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-mono"></div>
 
+          <div id="selected-files-bar" class="hidden text-xs font-mono text-cyan-300 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2"></div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-mono text-slate-400 mb-1">PROVEEDOR / DISTRIBUIDOR *</label>
+              <label class="block text-xs font-mono text-slate-400 mb-1">PROVEEDOR POR DEFECTO</label>
               <input
                 type="text"
                 id="import-supplier-name"
                 list="existing-suppliers-datalist"
-                placeholder="Ej: DistriPC, Mayorista, Amazon..."
+                placeholder="Opcional si usas === PROVEEDOR: X ==="
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-sm text-white outline-none"
               />
               <datalist id="existing-suppliers-datalist"></datalist>
@@ -288,30 +290,33 @@
             <div>
               <label class="block text-xs font-mono text-slate-400 mb-1">MODO DE ACTUALIZACIÓN</label>
               <select id="import-mode" class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-sm text-slate-200 outline-none">
-                <option value="replace">Reemplazar lista anterior de este proveedor</option>
+                <option value="replace">Reemplazar lista anterior de cada proveedor</option>
                 <option value="append">Agregar / sumar sin borrar anteriores</option>
               </select>
             </div>
           </div>
 
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-mono text-slate-400">PEGA LA LISTA AQUÍ</label>
-              <button type="button" onclick="clearImportText()" class="text-[11px] text-slate-400 hover:text-rose-400">Limpiar texto</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label class="text-xs font-mono text-slate-400">PEGA 1 O VARIAS LISTAS AQUÍ</label>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="insertSupplierSeparator()" class="text-[11px] font-mono text-cyan-400 hover:text-cyan-300">+ Separar otro proveedor</button>
+                <button type="button" onclick="clearImportText()" class="text-[11px] text-slate-400 hover:text-rose-400">Limpiar</button>
+              </div>
             </div>
             <textarea
               id="import-raw-text"
-              rows="11"
+              rows="12"
               oninput="previewImport()"
-              placeholder="Ryzen 3 3200G AM4 - $68.00&#10;Ryzen 5 5600G Box | 124.50&#10;SSD NVMe 1TB Kingston NV2	61.00"
+              placeholder="=== PROVEEDOR: DISTRI-TECH ===&#10;Ryzen 3 3200G AM4 - $66.50 / PVP $79.00&#10;SSD NVMe 1TB Kingston NV2	58.50&#10;&#10;=== PROVEEDOR: COMPUNET ===&#10;Ryzen 3 3200G OEM - $64.00"
               class="w-full p-3.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-xs sm:text-sm font-mono text-slate-200 placeholder-slate-600 outline-none leading-relaxed"
             ></textarea>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <span id="preview-count-label" class="text-xs font-mono text-cyan-400">0 productos detectados</span>
+            <span id="preview-count-label" class="text-xs font-mono text-cyan-400">0 productos en 0 listas</span>
             <button type="button" id="btn-save-import" onclick="saveImportedList()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition-all">
-              Guardar y Actualizar Precios
+              Guardar Todas las Listas
             </button>
           </div>
         </div>
@@ -319,29 +324,29 @@
         <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col">
           <div class="flex items-center justify-between pb-3 border-b border-slate-800">
             <div>
-              <h3 class="text-base font-bold text-white">Vista Previa Inteligente</h3>
-              <p class="text-xs text-slate-400">Verifica qué líneas se detectaron antes de guardar</p>
+              <h3 class="text-base font-bold text-white">Vista Previa Multi-Lista</h3>
+              <p class="text-xs text-slate-400">Verifica proveedor asignado, múltiples precios y líneas descartadas</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-300 border border-purple-500/30 text-[11px] font-mono">
-              AUTO-PARSER
+              AUTO-PARSER v3.3
             </span>
           </div>
 
-          <div id="import-preview-list" class="flex-1 overflow-y-auto max-h-[430px] divide-y divide-slate-800/60 mt-2">
+          <div id="import-preview-list" class="flex-1 overflow-y-auto max-h-[470px] divide-y divide-slate-800/60 mt-2">
             <div class="py-16 text-center text-xs text-slate-500 font-mono">
-              Pega una lista a la izquierda para ver la extracción en tiempo real...
+              Pega una o varias listas a la izquierda para ver la extracción...
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: SUPPLIERS -->
+    <!-- VIEW 3: SUPPLIERS & LIST LOCATIONS -->
     <section id="view-suppliers" class="hidden space-y-6">
       <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-lg font-bold text-white">Gestión de Proveedores y Respaldos</h2>
-          <p class="text-xs text-slate-400">Revisa frescura de listas o exporta tu base</p>
+          <h2 class="text-lg font-bold text-white">Dónde Están las Listas &amp; Proveedores</h2>
+          <p class="text-xs text-slate-400">Almacenamiento local (<code>localStorage</code>) • Inspecciona líneas, precios o exporta respaldos</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700">
@@ -359,7 +364,34 @@
           </button>
         </div>
       </div>
+
       <div id="suppliers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Inspector de lista seleccionada -->
+      <div id="supplier-inspector" class="hidden glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h3 id="inspector-title" class="text-base font-bold text-cyan-300"></h3>
+            <p id="inspector-meta" class="text-xs font-mono text-slate-400"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="inspector-filter" oninput="filterInspectorRows()" placeholder="Filtrar en esta lista..." class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white outline-none" />
+            <button type="button" onclick="closeInspector()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Cerrar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[380px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 font-mono">
+                <th class="py-2 px-3">Producto</th>
+                <th class="py-2 px-3">Precios detectados</th>
+                <th class="py-2 px-3">Línea original</th>
+              </tr>
+            </thead>
+            <tbody id="inspector-tbody" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -436,6 +468,7 @@
     var selectedCategory = 'ALL';
     var displayMode = 'cards';
     var currentBestDeal = null;
+    var inspectedSupplier = '';
 
     function safeLoadStorage() {
       try {
@@ -453,7 +486,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
         return true;
       } catch (err) {
-        showImportError('No se pudo guardar en el navegador (revisa espacio o modo privado).');
+        showImportError('No se pudo guardar en localStorage (revisa espacio o modo privado).');
         return false;
       }
     }
@@ -584,48 +617,96 @@
       return parseFloat(s);
     }
 
-    function parseRawLines(rawText) {
+    // Extrae TODOS los precios de una línea (soporta 1 o varios precios)
+    function extractPricesFromLine(line) {
+      var matches = [];
+      var re = /(?:US\$|\$|USD|REF)?\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:USD|\$|REF)?/gi;
+      var m;
+      while ((m = re.exec(line)) !== null) {
+        // Evitar tomar números pegados a unidades de hardware como 3200G, 1TB, 600W
+        var afterChar = line.charAt(m.index + m[0].length) || '';
+        if (/[a-zA-Z]/.test(afterChar) && !/^\s*(usd|ref|\$)/i.test(line.slice(m.index + m[0].length - 3, m.index + m[0].length + 4))) {
+          continue;
+        }
+        var val = parsePriceToken(m[1]);
+        if (!isNaN(val) && val > 0 && val < 50000) {
+          matches.push({ value: val, rawMatch: m[0], index: m.index });
+        }
+      }
+      return matches;
+    }
+
+    // Divide texto en bloques por proveedor: === PROVEEDOR: NOMBRE === o [PROVEEDOR: NOMBRE]
+    function splitMultiSupplierText(rawText, defaultSupplier) {
       var lines = String(rawText || '').split(/\r?\n/);
-      var parsed = [];
+      var blocks = [];
+      var currentSupplier = (defaultSupplier || '').trim().toUpperCase();
+      var currentLines = [];
+
+      function flush() {
+        if (currentLines.length > 0) {
+          blocks.push({
+            supplier: currentSupplier || 'PROVEEDOR GENERAL',
+            text: currentLines.join('\n')
+          });
+          currentLines = [];
+        }
+      }
 
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim();
-        if (!line || line.length < 3) continue;
+        var headerMatch = line.match(/^(?:={2,}|-{2,}|\[)?\s*(?:PROVEEDOR|LISTA|DISTRIBUIDOR)\s*[:\-]\s*(.+?)\s*(?:\]|={2,}|-{2,})?$/i);
+        if (headerMatch) {
+          flush();
+          currentSupplier = headerMatch[1].trim().toUpperCase();
+          continue;
+        }
+        currentLines.push(lines[i]);
+      }
+      flush();
+      return blocks;
+    }
 
-        if (line.indexOf('\t') > -1) {
-          var cols = line.split('\t').map(function (c) { return c.trim(); }).filter(Boolean);
-          if (cols.length >= 2) {
-            var matchedTab = false;
-            for (var c = cols.length - 1; c >= 1; c--) {
-              var p = parsePriceToken(cols[c]);
-              if (!isNaN(p) && p > 0 && p < 50000) {
-                var nameTab = cols.slice(0, c).join(' ').replace(/^[\-\:\|\s]+|[\-\:\|\s]+$/g, '').trim();
-                if (nameTab.length >= 2) {
-                  parsed.push({ name: nameTab, price: p, category: detectCategory(nameTab) });
-                  matchedTab = true;
-                  break;
-                }
-              }
-            }
-            if (matchedTab) continue;
+    function parseRawLines(rawText, supplierOverride) {
+      var blocks = splitMultiSupplierText(rawText, supplierOverride);
+      var parsed = [];
+
+      for (var b = 0; b < blocks.length; b++) {
+        var block = blocks[b];
+        var lines = block.text.split(/\r?\n/);
+
+        for (var i = 0; i < lines.length; i++) {
+          var originalLine = lines[i].trim();
+          if (!originalLine || originalLine.length < 3) continue;
+
+          var priceMatches = extractPricesFromLine(originalLine);
+          if (priceMatches.length === 0) continue;
+
+          var prices = priceMatches.map(function (pm) { return pm.value; });
+          // Quitar precios para limpiar el nombre del producto
+          var name = originalLine;
+          for (var k = priceMatches.length - 1; k >= 0; k--) {
+            var pm = priceMatches[k];
+            name = name.slice(0, pm.index) + ' ' + name.slice(pm.index + pm.rawMatch.length);
           }
-        }
 
-        line = line.replace(/^[\*\•\-\>\·\#\s]+/, '').trim();
-        var match = line.match(/(?:US\$|\$|USD)?\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:USD|\$|REF|BS)?\s*$/i);
-        if (!match) {
-          match = line.match(/\$\s*(\d{1,5}(?:[.,]\d{1,2})?)/);
-        }
-        if (!match) continue;
+          name = name
+            .replace(/\b(COSTO|PVP|PRECIO|MAYOR|DETAL|REF|USD|BASE|OFERTA)\b/gi, ' ')
+            .replace(/^[\*\•\-\>\·\#\t\|\/\:\,\s]+|[\*\•\-\>\·\#\t\|\/\:\,\s]+$/g, '')
+            .replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
 
-        var price = parsePriceToken(match[1]);
-        if (isNaN(price) || price <= 0 || price >= 50000) continue;
-
-        var name = line.replace(match[0], '').replace(/^[\-\:\|\.\,\s]+|[\-\:\|\.\,\s]+$/g, '').trim();
-        name = name.replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ').replace(/\s+/g, ' ').trim();
-
-        if (name.length >= 3) {
-          parsed.push({ name: name, price: price, category: detectCategory(name) });
+          if (name.length >= 3) {
+            parsed.push({
+              name: name,
+              price: prices[0],
+              prices: prices,
+              rawLine: originalLine,
+              supplier: block.supplier,
+              category: detectCategory(name)
+            });
+          }
         }
       }
       return parsed;
@@ -644,89 +725,109 @@
 
     function clearImportText() {
       document.getElementById('import-raw-text').value = '';
+      document.getElementById('selected-files-bar').classList.add('hidden');
       showImportError('');
       previewImport();
     }
 
-    function fillSampleImportText() {
-      document.getElementById('import-supplier-name').value = 'MAYORISTA TECNISEVEN';
+    function insertSupplierSeparator() {
+      var ta = document.getElementById('import-raw-text');
+      var sep = '\n\n=== PROVEEDOR: NUEVO_PROVEEDOR ===\n';
+      ta.value = (ta.value || '') + sep;
+      ta.focus();
+      previewImport();
+    }
+
+    function fillSampleMultiImportText() {
       document.getElementById('import-raw-text').value = [
-        'PROCESADOR AMD RYZEN 3 3200G AM4 - $67.50',
-        'PROCESADOR AMD RYZEN 5 5600G BOX | 123.00',
-        'MOTHERBOARD MSI B550M PRO-VDH WIFI : $107.00',
-        'SSD NVME 1TB KINGSTON NV2\t58.50',
-        'MEMORIA RAM DDR4 16GB 3200MHZ CORSAIR $36.00'
+        '=== PROVEEDOR: DISTRI-TECH ===',
+        'PROCESADOR AMD RYZEN 3 3200G AM4 - Costo $66.50 / PVP $79.00',
+        'SSD NVME 1TB KINGSTON NV2\t58.50\t68.00',
+        '=== PROVEEDOR: COMPUNET ===',
+        'RYZEN 3 3200G OEM - $64.00',
+        'MOTHERBOARD MSI B550M PRO-VDH WIFI | $107.00'
       ].join('\n');
       showImportError('');
       previewImport();
     }
 
     function previewImport() {
+      var defaultSup = document.getElementById('import-supplier-name').value;
       var raw = document.getElementById('import-raw-text').value;
-      var items = parseRawLines(raw);
+      var items = parseRawLines(raw, defaultSup);
       var container = document.getElementById('import-preview-list');
-      document.getElementById('preview-count-label').textContent = items.length + ' productos detectados';
+      var listsCount = new Set(items.map(function (i) { return i.supplier; })).size;
+      document.getElementById('preview-count-label').textContent = items.length + ' productos en ' + listsCount + ' lista(s)';
 
       if (!raw.trim()) {
-        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Pega una lista a la izquierda para ver la extracción...</div>';
+        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Pega una o varias listas a la izquierda para ver la extracción...</div>';
         return;
       }
       if (items.length === 0) {
-        container.innerHTML = '<div class="py-16 text-center text-xs text-amber-400 font-mono">No se detectaron líneas con formato "Producto + Precio".</div>';
+        container.innerHTML = '<div class="py-16 text-center text-xs text-amber-400 font-mono">No se detectaron líneas con precios válidos.</div>';
         return;
       }
 
       container.innerHTML = items.map(function (item) {
+        var pricesText = item.prices.map(function (p) { return '$' + p.toFixed(2); }).join(' | ');
         return '<div class="py-2.5 px-2 flex items-center justify-between gap-3">' +
           '<div class="min-w-0">' +
           '<div class="text-xs sm:text-sm font-medium text-slate-200 truncate">' + escapeHTML(item.name) + '</div>' +
+          '<div class="flex items-center gap-2 mt-0.5">' +
+          '<span class="text-[10px] font-mono text-purple-300 bg-purple-500/10 px-1.5 py-0.5 rounded">' + escapeHTML(item.supplier) + '</span>' +
           '<span class="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">' + escapeHTML(item.category) + '</span>' +
-          '</div>' +
-          '<div class="font-mono font-bold text-sm text-emerald-400 shrink-0">$' + item.price.toFixed(2) + '</div>' +
+          '</div></div>' +
+          '<div class="font-mono font-bold text-xs sm:text-sm text-emerald-400 shrink-0 text-right">' + pricesText + '</div>' +
           '</div>';
       }).join('');
     }
 
-    function handleFileUpload(event) {
-      var file = event.target.files && event.target.files[0];
-      if (!file) return;
-      var reader = new FileReader();
-      reader.onload = function (e) {
-        document.getElementById('import-raw-text').value = String(e.target.result || '');
-        var supInput = document.getElementById('import-supplier-name');
-        if (!supInput.value.trim()) {
-          supInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').toUpperCase();
-        }
+    function handleMultiFileUpload(event) {
+      var files = Array.prototype.slice.call(event.target.files || []);
+      if (files.length === 0) return;
+
+      var bar = document.getElementById('selected-files-bar');
+      bar.classList.remove('hidden');
+      bar.textContent = 'Archivos seleccionados (' + files.length + '): ' + files.map(function (f) { return f.name; }).join(', ');
+
+      Promise.all(files.map(function (file) {
+        return new Promise(function (resolve) {
+          var reader = new FileReader();
+          reader.onload = function (e) {
+            var sup = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').toUpperCase();
+            resolve('=== PROVEEDOR: ' + sup + ' ===\n' + String(e.target.result || ''));
+          };
+          reader.readAsText(file);
+        });
+      })).then(function (chunks) {
+        var ta = document.getElementById('import-raw-text');
+        ta.value = (ta.value ? ta.value + '\n\n' : '') + chunks.join('\n\n');
         showImportError('');
         previewImport();
-        showToast('Archivo "' + file.name + '" cargado');
-      };
-      reader.readAsText(file);
+        showToast(files.length + ' archivo(s) cargados en el importador');
+      });
     }
 
     function saveImportedList() {
       try {
         showImportError('');
-        var supInput = document.getElementById('import-supplier-name');
+        var defaultSup = document.getElementById('import-supplier-name').value;
         var rawText = document.getElementById('import-raw-text').value;
         var mode = document.getElementById('import-mode').value;
-        var supplierName = (supInput.value || '').trim().toUpperCase();
 
-        if (!supplierName) {
-          showImportError('Falta el nombre del proveedor. Escríbelo arriba antes de guardar.');
-          supInput.focus();
-          return;
-        }
-
-        var parsedItems = parseRawLines(rawText);
+        var parsedItems = parseRawLines(rawText, defaultSup);
         if (parsedItems.length === 0) {
-          showImportError('No se detectaron productos con precio válido. Usa "Pegar ejemplo" para probar.');
+          showImportError('No se detectaron productos con precio válido. Revisa el formato o usa "Pegar ejemplo multi-lista".');
           return;
         }
 
         var nowISO = new Date().toISOString();
+        var suppliersInBatch = Array.from(new Set(parsedItems.map(function (i) { return i.supplier; })));
+
         if (mode === 'replace') {
-          inventory = inventory.filter(function (i) { return String(i.supplier).toUpperCase() !== supplierName; });
+          inventory = inventory.filter(function (i) {
+            return suppliersInBatch.indexOf(String(i.supplier).toUpperCase()) === -1;
+          });
         }
 
         var newRecords = parsedItems.map(function (p, idx) {
@@ -734,8 +835,10 @@
             id: Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 7),
             name: p.name,
             price: p.price,
+            prices: p.prices,
+            rawLine: p.rawLine,
             category: p.category,
-            supplier: supplierName,
+            supplier: p.supplier,
             updatedAt: nowISO
           };
         });
@@ -744,10 +847,11 @@
         if (!saveToStorage()) return;
 
         document.getElementById('import-raw-text').value = '';
+        document.getElementById('selected-files-bar').classList.add('hidden');
         previewImport();
         refreshUI();
         switchTab('search');
-        showToast(newRecords.length + ' productos guardados para ' + supplierName);
+        showToast(newRecords.length + ' items guardados en ' + suppliersInBatch.length + ' proveedor(es)');
       } catch (err) {
         showImportError('Error al guardar: ' + (err && err.message ? err.message : err));
       }
@@ -899,6 +1003,11 @@
       renderResults(finalList, tokens.length > 0);
     }
 
+    function formatPricesList(item) {
+      var arr = Array.isArray(item.prices) && item.prices.length > 0 ? item.prices : [item.price];
+      return arr.map(function (p) { return '$' + Number(p).toFixed(2); }).join(' / ');
+    }
+
     function renderResults(items, isSearching) {
       var cards = document.getElementById('results-cards');
       var tableWrap = document.getElementById('results-table-wrapper');
@@ -949,6 +1058,7 @@
           var isCheapest = isSearching && item.id === cheapest.id;
           var fresh = getFreshnessBadge(item.updatedAt);
           var pct = maxPrice === minPrice ? 15 : Math.max(8, Math.min(100, ((item.price - minPrice) / (maxPrice - minPrice)) * 100));
+          var pricesStr = formatPricesList(item);
           return '<div class="' + (isCheapest ? 'best-card' : 'glass-card') + ' rounded-2xl p-4 flex flex-col justify-between gap-3">' +
             '<div class="space-y-2">' +
             '<div class="flex items-center justify-between gap-2">' +
@@ -957,13 +1067,13 @@
             '</div>' +
             '<h3 class="font-bold text-sm sm:text-base text-white leading-snug">' + escapeHTML(item.name) + '</h3>' +
             '<div class="flex items-center justify-between text-xs text-slate-400">' +
-            '<span class="font-semibold text-slate-300">' + escapeHTML(item.supplier) + '</span>' +
+            '<button type="button" data-sup="' + escapeAttr(item.supplier) + '" onclick="switchTab(\'suppliers\'); inspectSupplier(this.dataset.sup);" class="font-semibold text-cyan-300 hover:underline">' + escapeHTML(item.supplier) + '</button>' +
             (isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">MÁS ECONÓMICO</span>' : '') +
             '</div></div>' +
             '<div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">' +
             (isSearching && items.length > 1 ? '<div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (isCheapest ? 'bg-emerald-400' : 'bg-cyan-500/70') + '" style="width:' + pct + '%"></div></div>' : '') +
             '<div class="flex items-center justify-between gap-2">' +
-            '<div><div class="text-[10px] font-mono text-slate-500">COSTO BASE</div><div class="text-xl sm:text-2xl font-mono font-extrabold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">$' + item.price.toFixed(2) + '</div></div>' +
+            '<div><div class="text-[10px] font-mono text-slate-500">PRECIOS</div><div class="text-base sm:text-lg font-mono font-extrabold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">' + escapeHTML(pricesStr) + '</div></div>' +
             '<div class="flex items-center gap-1.5">' +
             '<button type="button" onclick="editItemPrice(\'' + escapeAttr(item.id) + '\')" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 border border-slate-800">Editar</button>' +
             '<button type="button" onclick="addToQuote(\'' + escapeAttr(item.id) + '\')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30">+ Cotizar</button>' +
@@ -980,7 +1090,7 @@
             '<td class="py-2.5 px-3 text-xs font-mono text-slate-400">' + escapeHTML(item.category) + '</td>' +
             '<td class="py-2.5 px-3 text-xs font-semibold text-cyan-300">' + escapeHTML(item.supplier) + '</td>' +
             '<td class="py-2.5 px-3 text-xs font-mono"><span class="px-2 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span></td>' +
-            '<td class="py-2.5 px-4 text-right font-mono font-bold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">$' + item.price.toFixed(2) + '</td>' +
+            '<td class="py-2.5 px-4 text-right font-mono font-bold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">' + escapeHTML(formatPricesList(item)) + '</td>' +
             '<td class="py-2.5 px-4 text-right"><button type="button" onclick="addToQuote(\'' + escapeAttr(item.id) + '\')" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs">+ Cotizar</button></td>' +
             '</tr>';
         }).join('');
@@ -990,11 +1100,12 @@
     function editItemPrice(id) {
       var item = inventory.find(function (i) { return i.id === id; });
       if (!item) return;
-      var val = prompt('Nuevo precio en $ para ' + item.name, item.price);
+      var val = prompt('Nuevo precio base en $ para ' + item.name, item.price);
       if (val === null) return;
       var parsed = parsePriceToken(val);
       if (!isNaN(parsed) && parsed > 0) {
         item.price = parsed;
+        item.prices = [parsed].concat((item.prices || []).slice(1));
         item.updatedAt = new Date().toISOString();
         saveToStorage();
         refreshUI();
@@ -1126,11 +1237,42 @@
           '<div class="space-y-2"><div class="flex items-center justify-between"><span class="text-xs font-mono px-2.5 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span><span class="text-xs font-mono text-slate-400">' + items.length + ' productos</span></div>' +
           '<h3 class="text-lg font-extrabold text-white">' + escapeHTML(sup) + '</h3>' +
           '<p class="text-xs text-slate-400 font-mono">Actualizado: ' + new Date(latest.updatedAt).toLocaleString() + '</p></div>' +
-          '<div class="flex items-center gap-2 pt-3 border-t border-slate-800">' +
-          '<button type="button" data-sup="' + escapeAttr(sup) + '" onclick="quickUpdateSupplier(this.dataset.sup)" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30">Actualizar Lista</button>' +
+          '<div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800">' +
+          '<button type="button" data-sup="' + escapeAttr(sup) + '" onclick="inspectSupplier(this.dataset.sup)" class="py-2 px-3 rounded-xl bg-purple-500/15 hover:bg-purple-500 text-purple-300 hover:text-slate-950 font-bold text-xs border border-purple-500/30">Ver Lista</button>' +
+          '<button type="button" data-sup="' + escapeAttr(sup) + '" onclick="quickUpdateSupplier(this.dataset.sup)" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30">Actualizar</button>' +
           '<button type="button" data-sup="' + escapeAttr(sup) + '" onclick="deleteSupplier(this.dataset.sup)" class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30">Eliminar</button>' +
           '</div></div>';
       }).join('');
+    }
+
+    function inspectSupplier(supName) {
+      inspectedSupplier = supName;
+      document.getElementById('supplier-inspector').classList.remove('hidden');
+      document.getElementById('inspector-title').textContent = 'Lista cargada: ' + supName;
+      document.getElementById('inspector-filter').value = '';
+      filterInspectorRows();
+    }
+
+    function filterInspectorRows() {
+      var q = (document.getElementById('inspector-filter').value || '').trim().toLowerCase();
+      var rows = inventory.filter(function (i) {
+        if (i.supplier !== inspectedSupplier) return false;
+        if (!q) return true;
+        return (i.name + ' ' + (i.rawLine || '')).toLowerCase().indexOf(q) > -1;
+      });
+      document.getElementById('inspector-meta').textContent = rows.length + ' línea(s) • Clave local: ' + STORAGE_KEY;
+      document.getElementById('inspector-tbody').innerHTML = rows.map(function (r) {
+        return '<tr>' +
+          '<td class="py-2 px-3 font-medium text-white">' + escapeHTML(r.name) + '</td>' +
+          '<td class="py-2 px-3 font-mono text-emerald-400">' + escapeHTML(formatPricesList(r)) + '</td>' +
+          '<td class="py-2 px-3 font-mono text-slate-400">' + escapeHTML(r.rawLine || '') + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function closeInspector() {
+      document.getElementById('supplier-inspector').classList.add('hidden');
+      inspectedSupplier = '';
     }
 
     function quickUpdateSupplier(supName) {
@@ -1145,6 +1287,7 @@
       saveToStorage();
       refreshUI();
       renderSuppliersView();
+      closeInspector();
       showToast('Proveedor eliminado');
     }
 
@@ -1154,6 +1297,7 @@
       saveToStorage();
       refreshUI();
       renderSuppliersView();
+      closeInspector();
       showToast('Base limpiada');
     }
 
@@ -1167,9 +1311,9 @@
 
     function exportCSV() {
       if (inventory.length === 0) return showToast('Sin datos para exportar');
-      var header = 'Proveedor,Categoria,Producto,Precio_USD,Fecha\n';
+      var header = 'Proveedor,Categoria,Producto,Precio_Base,Todos_Los_Precios,Fecha\n';
       var rows = inventory.map(function (i) {
-        return '"' + i.supplier + '","' + i.category + '","' + i.name.replace(/"/g, '""') + '",' + i.price.toFixed(2) + ',"' + i.updatedAt + '"';
+        return '"' + i.supplier + '","' + i.category + '","' + i.name.replace(/"/g, '""') + '",' + i.price.toFixed(2) + ',"' + formatPricesList(i) + '","' + i.updatedAt + '"';
       }).join('\n');
       var blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
       var a = document.createElement('a');
@@ -1202,11 +1346,9 @@
     function loadDemoData() {
       var now = Date.now();
       inventory = [
-        { id: 'd1', name: 'PROCESADOR AMD RYZEN 3 3200G AM4 VEGA 8', price: 66.50, category: 'Procesadores', supplier: 'DISTRI-TECH', updatedAt: new Date(now).toISOString() },
-        { id: 'd2', name: 'AMD RYZEN 3 3200G BOX', price: 71.00, category: 'Procesadores', supplier: 'PC-PRO', updatedAt: new Date(now - 2 * 86400000).toISOString() },
-        { id: 'd3', name: 'RYZEN 3 3200G OEM', price: 64.00, category: 'Procesadores', supplier: 'COMPUNET', updatedAt: new Date(now - 5 * 86400000).toISOString() },
-        { id: 'd4', name: 'MOTHERBOARD MSI B550M PRO-VDH WIFI', price: 108.00, category: 'Motherboards', supplier: 'DISTRI-TECH', updatedAt: new Date(now).toISOString() },
-        { id: 'd5', name: 'SSD NVME 1TB KINGSTON NV2', price: 59.00, category: 'Almacenamiento', supplier: 'COMPUNET', updatedAt: new Date(now - 2 * 86400000).toISOString() }
+        { id: 'd1', name: 'PROCESADOR AMD RYZEN 3 3200G AM4 VEGA 8', price: 66.50, prices: [66.50, 79.00], rawLine: 'RYZEN 3 3200G - $66.50 / PVP $79.00', category: 'Procesadores', supplier: 'DISTRI-TECH', updatedAt: new Date(now).toISOString() },
+        { id: 'd2', name: 'AMD RYZEN 3 3200G BOX', price: 71.00, prices: [71.00], rawLine: 'RYZEN 3 3200G BOX $71.00', category: 'Procesadores', supplier: 'PC-PRO', updatedAt: new Date(now - 2 * 86400000).toISOString() },
+        { id: 'd3', name: 'RYZEN 3 3200G OEM', price: 64.00, prices: [64.00], rawLine: 'RYZEN 3 3200G OEM 64', category: 'Procesadores', supplier: 'COMPUNET', updatedAt: new Date(now - 5 * 86400000).toISOString() }
       ];
       saveToStorage();
       refreshUI();
