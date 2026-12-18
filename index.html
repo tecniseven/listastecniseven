@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TECNISEVEN | Terminal v3.3 — Comparador & Cotizador</title>
+  <title>TECNISEVEN | Terminal v3.5 — Comparador & Cotizador</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -75,10 +83,10 @@
               TECNISEVEN
             </h1>
             <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-              TERMINAL v3.3
+              TERMINAL v3.5
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Comparador Multi-Proveedor &amp; Cotizador de Armados</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Comparador Multi-Proveedor & Cotizador de Armados</p>
         </div>
       </div>
 
@@ -238,7 +246,7 @@
       <div id="empty-state" class="hidden glass-panel rounded-2xl p-12 text-center space-y-4">
         <h3 class="text-lg font-bold text-white">No hay productos para mostrar</h3>
         <p class="text-sm text-slate-400 max-w-md mx-auto">
-          Ve a <strong>Cargar Listas</strong> para pegar una o varias listas de proveedores, o carga los datos de ejemplo.
+          Ve a <strong>Cargar Listas</strong> para subir Excel/PDF/TXT o pegar varias listas, o carga los datos de ejemplo.
         </p>
         <div class="flex justify-center gap-3 pt-2">
           <button type="button" onclick="switchTab('import')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">
@@ -251,28 +259,27 @@
       </div>
     </section>
 
-    <!-- VIEW 2: IMPORT (SINGLE & MULTI-LIST) -->
+    <!-- VIEW 2: IMPORT (EXCEL / PDF / TXT / MULTI) -->
     <section id="view-import" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-bold text-white">Importar / Actualizar Listas</h2>
-              <p class="text-xs text-slate-400">Sube varios archivos (.TXT, .CSV) o pega varias listas separadas por proveedor</p>
+              <p class="text-xs text-slate-400">Acepta múltiples archivos .XLSX, .XLS, .CSV, .PDF, .TXT o texto pegado</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="fillSampleMultiImportText()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs font-semibold text-amber-300 border border-amber-500/30">
-                Pegar ejemplo multi-lista
+                Pegar ejemplo
               </button>
               <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700">
-                Subir varios archivos
-                <input type="file" accept=".txt,.csv" multiple onchange="handleMultiFileUpload(event)" class="hidden" />
+                Subir Excel / PDF / TXT
+                <input type="file" accept=".txt,.csv,.xlsx,.xls,.pdf" multiple onchange="handleMultiFileUpload(event)" class="hidden" />
               </label>
             </div>
           </div>
 
           <div id="import-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 font-mono"></div>
-
           <div id="selected-files-bar" class="hidden text-xs font-mono text-cyan-300 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2"></div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -300,7 +307,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
               <label class="text-xs font-mono text-slate-400">PEGA 1 O VARIAS LISTAS AQUÍ</label>
               <div class="flex items-center gap-3">
-                <button type="button" onclick="insertSupplierSeparator()" class="text-[11px] font-mono text-cyan-400 hover:text-cyan-300">+ Separar otro proveedor</button>
+                <button type="button" onclick="insertSupplierSeparator()" class="text-[11px] font-mono text-cyan-400 hover:text-cyan-300">+ Separar proveedor</button>
                 <button type="button" onclick="clearImportText()" class="text-[11px] text-slate-400 hover:text-rose-400">Limpiar</button>
               </div>
             </div>
@@ -308,7 +315,9 @@
               id="import-raw-text"
               rows="12"
               oninput="previewImport()"
-              placeholder="=== PROVEEDOR: DISTRI-TECH ===&#10;Ryzen 3 3200G AM4 - $66.50 / PVP $79.00&#10;SSD NVMe 1TB Kingston NV2	58.50&#10;&#10;=== PROVEEDOR: COMPUNET ===&#10;Ryzen 3 3200G OEM - $64.00"
+              placeholder="=== PROVEEDOR: DISTRI-TECH ===
+Ryzen 3 3200G AM4 - $66.50 / PVP $79.00
+SSD NVMe 1TB Kingston NV2	58.50"
               class="w-full p-3.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-xs sm:text-sm font-mono text-slate-200 placeholder-slate-600 outline-none leading-relaxed"
             ></textarea>
           </div>
@@ -325,35 +334,35 @@
           <div class="flex items-center justify-between pb-3 border-b border-slate-800">
             <div>
               <h3 class="text-base font-bold text-white">Vista Previa Multi-Lista</h3>
-              <p class="text-xs text-slate-400">Verifica proveedor asignado, múltiples precios y líneas descartadas</p>
+              <p class="text-xs text-slate-400">Verifica proveedor, múltiples precios y líneas limpias</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-300 border border-purple-500/30 text-[11px] font-mono">
-              AUTO-PARSER v3.3
+              AUTO-PARSER v3.5
             </span>
           </div>
 
           <div id="import-preview-list" class="flex-1 overflow-y-auto max-h-[470px] divide-y divide-slate-800/60 mt-2">
             <div class="py-16 text-center text-xs text-slate-500 font-mono">
-              Pega una o varias listas a la izquierda para ver la extracción...
+              Sube archivos Excel/PDF/TXT o pega listas para ver la extracción...
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: SUPPLIERS & LIST LOCATIONS -->
+    <!-- VIEW 3: SUPPLIERS -->
     <section id="view-suppliers" class="hidden space-y-6">
       <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-lg font-bold text-white">Dónde Están las Listas &amp; Proveedores</h2>
-          <p class="text-xs text-slate-400">Almacenamiento local (<code>localStorage</code>) • Inspecciona líneas, precios o exporta respaldos</p>
+          <h2 class="text-lg font-bold text-white">Dónde Están las Listas & Proveedores</h2>
+          <p class="text-xs text-slate-400">Guardado en navegador (<code>localStorage</code>: <code>tecniseven_terminal_v3_items</code>)</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700">
             Exportar JSON
           </button>
-          <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700">
-            Exportar CSV
+          <button type="button" onclick="exportXLSX()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700">
+            Exportar Excel (.XLSX)
           </button>
           <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-purple-300 border border-slate-700">
             Restaurar JSON
@@ -367,7 +376,6 @@
 
       <div id="suppliers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- Inspector de lista seleccionada -->
       <div id="supplier-inspector" class="hidden glass-panel rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
@@ -507,12 +515,8 @@
           btn.classList.toggle('border-transparent', !active);
         }
       }
-      if (tabName === 'import') {
-        try { previewImport(); } catch (e) {}
-      }
-      if (tabName === 'suppliers') {
-        try { renderSuppliersView(); } catch (e) {}
-      }
+      if (tabName === 'import') previewImport();
+      if (tabName === 'suppliers') renderSuppliersView();
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -608,22 +612,19 @@
     function parsePriceToken(token) {
       var s = String(token).replace(/USD|US\$|\$|REF|BS/gi, '').trim();
       if (!s) return NaN;
-      if (s.indexOf(',') > -1 && s.indexOf('.') > -1) {
-        s = s.replace(/,/g, '');
-      } else if (s.indexOf(',') > -1) {
+      if (s.indexOf(',') > -1 && s.indexOf('.') > -1) s = s.replace(/,/g, '');
+      else if (s.indexOf(',') > -1) {
         var parts = s.split(',');
         s = parts[parts.length - 1].length === 2 ? s.replace(',', '.') : s.replace(/,/g, '');
       }
       return parseFloat(s);
     }
 
-    // Extrae TODOS los precios de una línea (soporta 1 o varios precios)
     function extractPricesFromLine(line) {
       var matches = [];
       var re = /(?:US\$|\$|USD|REF)?\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:USD|\$|REF)?/gi;
       var m;
       while ((m = re.exec(line)) !== null) {
-        // Evitar tomar números pegados a unidades de hardware como 3200G, 1TB, 600W
         var afterChar = line.charAt(m.index + m[0].length) || '';
         if (/[a-zA-Z]/.test(afterChar) && !/^\s*(usd|ref|\$)/i.test(line.slice(m.index + m[0].length - 3, m.index + m[0].length + 4))) {
           continue;
@@ -636,7 +637,6 @@
       return matches;
     }
 
-    // Divide texto en bloques por proveedor: === PROVEEDOR: NOMBRE === o [PROVEEDOR: NOMBRE]
     function splitMultiSupplierText(rawText, defaultSupplier) {
       var lines = String(rawText || '').split(/\r?\n/);
       var blocks = [];
@@ -645,10 +645,7 @@
 
       function flush() {
         if (currentLines.length > 0) {
-          blocks.push({
-            supplier: currentSupplier || 'PROVEEDOR GENERAL',
-            text: currentLines.join('\n')
-          });
+          blocks.push({ supplier: currentSupplier || 'PROVEEDOR GENERAL', text: currentLines.join('\n') });
           currentLines = [];
         }
       }
@@ -667,7 +664,12 @@
       return blocks;
     }
 
+    function looksLikeBinaryGarbage(text) {
+      return /\[Content_Types\]\.xml|PK\u0003\u0004|xl\/worksheets/i.test(text);
+    }
+
     function parseRawLines(rawText, supplierOverride) {
+      if (looksLikeBinaryGarbage(rawText)) return [];
       var blocks = splitMultiSupplierText(rawText, supplierOverride);
       var parsed = [];
 
@@ -683,7 +685,6 @@
           if (priceMatches.length === 0) continue;
 
           var prices = priceMatches.map(function (pm) { return pm.value; });
-          // Quitar precios para limpiar el nombre del producto
           var name = originalLine;
           for (var k = priceMatches.length - 1; k >= 0; k--) {
             var pm = priceMatches[k];
@@ -714,13 +715,8 @@
 
     function showImportError(msg) {
       var box = document.getElementById('import-error-box');
-      if (!msg) {
-        box.classList.add('hidden');
-        box.textContent = '';
-      } else {
-        box.classList.remove('hidden');
-        box.textContent = msg;
-      }
+      if (!msg) { box.classList.add('hidden'); box.textContent = ''; }
+      else { box.classList.remove('hidden'); box.textContent = msg; }
     }
 
     function clearImportText() {
@@ -732,8 +728,7 @@
 
     function insertSupplierSeparator() {
       var ta = document.getElementById('import-raw-text');
-      var sep = '\n\n=== PROVEEDOR: NUEVO_PROVEEDOR ===\n';
-      ta.value = (ta.value || '') + sep;
+      ta.value = (ta.value || '') + '\n\n=== PROVEEDOR: NUEVO_PROVEEDOR ===\n';
       ta.focus();
       previewImport();
     }
@@ -754,13 +749,20 @@
     function previewImport() {
       var defaultSup = document.getElementById('import-supplier-name').value;
       var raw = document.getElementById('import-raw-text').value;
-      var items = parseRawLines(raw, defaultSup);
       var container = document.getElementById('import-preview-list');
+
+      if (looksLikeBinaryGarbage(raw)) {
+        document.getElementById('preview-count-label').textContent = '0 productos (archivo binario)';
+        container.innerHTML = '<div class="py-12 text-center text-xs text-rose-300 font-mono">Se detectó contenido binario de Excel sin parsear. Usa "Subir Excel / PDF / TXT" o limpia el texto.</div>';
+        return;
+      }
+
+      var items = parseRawLines(raw, defaultSup);
       var listsCount = new Set(items.map(function (i) { return i.supplier; })).size;
       document.getElementById('preview-count-label').textContent = items.length + ' productos en ' + listsCount + ' lista(s)';
 
       if (!raw.trim()) {
-        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Pega una o varias listas a la izquierda para ver la extracción...</div>';
+        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Sube archivos Excel/PDF/TXT o pega listas para ver la extracción...</div>';
         return;
       }
       if (items.length === 0) {
@@ -782,29 +784,99 @@
       }).join('');
     }
 
+    function readFileAsArrayBuffer(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function (e) { resolve(e.target.result); };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function readFileAsText(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function (e) { resolve(String(e.target.result || '')); };
+        reader.onerror = reject;
+        reader.readAsText(file);
+      });
+    }
+
+    function parseExcelBuffer(buffer, baseSupplier) {
+      if (!window.XLSX) throw new Error('No cargó SheetJS (XLSX). Revisa tu conexión a internet.');
+      var wb = XLSX.read(buffer, { type: 'array' });
+      var blocks = [];
+      wb.SheetNames.forEach(function (sheetName) {
+        var ws = wb.Sheets[sheetName];
+        var rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+        var lines = rows.map(function (r) {
+          return r.map(function (c) { return String(c || '').trim(); }).filter(Boolean).join('\t');
+        }).filter(Boolean);
+        if (lines.length > 0) {
+          var label = wb.SheetNames.length > 1 ? baseSupplier + ' - ' + sheetName.toUpperCase() : baseSupplier;
+          blocks.push('=== PROVEEDOR: ' + label + ' ===\n' + lines.join('\n'));
+        }
+      });
+      return blocks.join('\n\n');
+    }
+
+    function parsePdfBuffer(buffer, baseSupplier) {
+      if (!window.pdfjsLib) throw new Error('No cargó PDF.js. Revisa tu conexión a internet.');
+      return window.pdfjsLib.getDocument({ data: buffer }).promise.then(function (pdf) {
+        var pagePromises = [];
+        for (var p = 1; p <= pdf.numPages; p++) {
+          pagePromises.push(pdf.getPage(p).then(function (page) {
+            return page.getTextContent().then(function (content) {
+              var byY = {};
+              content.items.forEach(function (it) {
+                var y = Math.round(it.transform[5] / 4) * 4;
+                if (!byY[y]) byY[y] = [];
+                byY[y].push({ x: it.transform[4], str: it.str });
+              });
+              var ys = Object.keys(byY).map(Number).sort(function (a, b) { return b - a; });
+              return ys.map(function (y) {
+                return byY[y].sort(function (a, b) { return a.x - b.x; }).map(function (o) { return o.str; }).join(' ').replace(/\s+/g, ' ').trim();
+              }).filter(Boolean).join('\n');
+            });
+          }));
+        }
+        return Promise.all(pagePromises).then(function (pages) {
+          return '=== PROVEEDOR: ' + baseSupplier + ' ===\n' + pages.join('\n');
+        });
+      });
+    }
+
     function handleMultiFileUpload(event) {
       var files = Array.prototype.slice.call(event.target.files || []);
       if (files.length === 0) return;
 
       var bar = document.getElementById('selected-files-bar');
       bar.classList.remove('hidden');
-      bar.textContent = 'Archivos seleccionados (' + files.length + '): ' + files.map(function (f) { return f.name; }).join(', ');
+      bar.textContent = 'Procesando ' + files.length + ' archivo(s): ' + files.map(function (f) { return f.name; }).join(', ');
+      showImportError('');
 
       Promise.all(files.map(function (file) {
-        return new Promise(function (resolve) {
-          var reader = new FileReader();
-          reader.onload = function (e) {
-            var sup = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').toUpperCase();
-            resolve('=== PROVEEDOR: ' + sup + ' ===\n' + String(e.target.result || ''));
-          };
-          reader.readAsText(file);
+        var sup = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').toUpperCase();
+        var ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (ext === 'xlsx' || ext === 'xls') {
+          return readFileAsArrayBuffer(file).then(function (buf) { return parseExcelBuffer(buf, sup); });
+        }
+        if (ext === 'pdf') {
+          return readFileAsArrayBuffer(file).then(function (buf) { return parsePdfBuffer(buf, sup); });
+        }
+        return readFileAsText(file).then(function (txt) {
+          if (looksLikeBinaryGarbage(txt)) throw new Error('El archivo "' + file.name + '" es binario y no se pudo leer como texto.');
+          return '=== PROVEEDOR: ' + sup + ' ===\n' + txt;
         });
       })).then(function (chunks) {
         var ta = document.getElementById('import-raw-text');
         ta.value = (ta.value ? ta.value + '\n\n' : '') + chunks.join('\n\n');
-        showImportError('');
         previewImport();
-        showToast(files.length + ' archivo(s) cargados en el importador');
+        showToast(files.length + ' archivo(s) listos en vista previa');
+      }).catch(function (err) {
+        showImportError('Error leyendo archivos: ' + (err && err.message ? err.message : err));
+      }).finally(function () {
+        event.target.value = '';
       });
     }
 
@@ -815,9 +887,14 @@
         var rawText = document.getElementById('import-raw-text').value;
         var mode = document.getElementById('import-mode').value;
 
+        if (looksLikeBinaryGarbage(rawText)) {
+          showImportError('No se puede guardar texto binario de Excel. Sube el archivo con "Subir Excel / PDF / TXT".');
+          return;
+        }
+
         var parsedItems = parseRawLines(rawText, defaultSup);
         if (parsedItems.length === 0) {
-          showImportError('No se detectaron productos con precio válido. Revisa el formato o usa "Pegar ejemplo multi-lista".');
+          showImportError('No se detectaron productos con precio válido.');
           return;
         }
 
@@ -825,9 +902,7 @@
         var suppliersInBatch = Array.from(new Set(parsedItems.map(function (i) { return i.supplier; })));
 
         if (mode === 'replace') {
-          inventory = inventory.filter(function (i) {
-            return suppliersInBatch.indexOf(String(i.supplier).toUpperCase()) === -1;
-          });
+          inventory = inventory.filter(function (i) { return suppliersInBatch.indexOf(String(i.supplier).toUpperCase()) === -1; });
         }
 
         var newRecords = parsedItems.map(function (p, idx) {
@@ -857,12 +932,7 @@
       }
     }
 
-    function refreshUI() {
-      updateStats();
-      updateSupplierDropdowns();
-      renderCategoryPills();
-      handleSearch();
-    }
+    function refreshUI() { updateStats(); updateSupplierDropdowns(); renderCategoryPills(); handleSearch(); }
 
     function updateStats() {
       document.getElementById('stat-total-items').textContent = inventory.length;
@@ -882,11 +952,9 @@
       var select = document.getElementById('filter-supplier');
       var datalist = document.getElementById('existing-suppliers-datalist');
       var currentVal = select.value;
-
       select.innerHTML = '<option value="ALL">Todos los proveedores (' + suppliers.length + ')</option>' +
         suppliers.map(function (s) { return '<option value="' + escapeAttr(s) + '">' + escapeHTML(s) + '</option>'; }).join('');
       if (suppliers.indexOf(currentVal) > -1) select.value = currentVal;
-
       datalist.innerHTML = suppliers.map(function (s) { return '<option value="' + escapeAttr(s) + '"></option>'; }).join('');
     }
 
@@ -903,57 +971,29 @@
       }).join('');
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategoryPills();
-      handleSearch();
-    }
-
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      handleSearch();
-    }
+    function selectCategory(cat) { selectedCategory = cat; renderCategoryPills(); handleSearch(); }
+    function clearSearch() { document.getElementById('search-input').value = ''; handleSearch(); }
 
     function scoreMatch(item, queryTokens, rawQueryNorm) {
       var haystackNorm = normalizeText(item.name + ' ' + item.category + ' ' + item.supplier);
       var words = haystackNorm.split(' ').filter(Boolean);
       if (queryTokens.length === 0) return { score: 1, exact: true };
       if (haystackNorm.indexOf(rawQueryNorm) > -1) return { score: 100, exact: true };
-
-      var synonyms = {
-        r3: 'ryzen 3', r5: 'ryzen 5', r7: 'ryzen 7', r9: 'ryzen 9',
-        i3: 'core i3', i5: 'core i5', i7: 'core i7', i9: 'core i9',
-        gpu: 'tarjeta video grafica', psu: 'fuente poder', mobo: 'motherboard placa',
-        m2: 'nvme m2', ssd: 'nvme ssd disco'
-      };
-
-      var matchedCount = 0;
-      var fuzzyPoints = 0;
-
+      var synonyms = { r3: 'ryzen 3', r5: 'ryzen 5', r7: 'ryzen 7', r9: 'ryzen 9', i3: 'core i3', i5: 'core i5', i7: 'core i7', i9: 'core i9', gpu: 'tarjeta video grafica', psu: 'fuente poder', mobo: 'motherboard placa', m2: 'nvme m2', ssd: 'nvme ssd disco' };
+      var matchedCount = 0, fuzzyPoints = 0;
       for (var i = 0; i < queryTokens.length; i++) {
         var qt = queryTokens[i];
         var expanded = synonyms[qt] ? synonyms[qt].split(' ') : [qt];
-        var hitExact = expanded.some(function (tok) { return haystackNorm.indexOf(tok) > -1; });
-        if (hitExact) {
-          matchedCount++;
-          fuzzyPoints += 30;
-        } else if (words.some(function (w) { return isFuzzyTokenMatch(qt, w); })) {
-          matchedCount += 0.7;
-          fuzzyPoints += 18;
-        }
+        if (expanded.some(function (tok) { return haystackNorm.indexOf(tok) > -1; })) { matchedCount++; fuzzyPoints += 30; }
+        else if (words.some(function (w) { return isFuzzyTokenMatch(qt, w); })) { matchedCount += 0.7; fuzzyPoints += 18; }
       }
-
       return { score: matchedCount > 0 ? fuzzyPoints : 0, exact: matchedCount >= queryTokens.length };
     }
 
     function renderSimilarNotice(show, term) {
       var banner = document.getElementById('similar-notice-banner');
       if (!banner) return;
-      if (!show) {
-        banner.classList.add('hidden');
-        banner.textContent = '';
-        return;
-      }
+      if (!show) { banner.classList.add('hidden'); banner.textContent = ''; return; }
       banner.classList.remove('hidden');
       banner.textContent = 'No se encontró coincidencia exacta para "' + term + '". Mostrando componentes similares:';
     }
@@ -964,42 +1004,28 @@
       var supplierFilter = document.getElementById('filter-supplier').value;
       var sortOrder = document.getElementById('sort-order').value;
       document.getElementById('clear-search-btn').classList.toggle('hidden', rawInput.length === 0);
-
       var tokens = queryNorm.split(' ').filter(Boolean);
       var basePool = inventory.filter(function (item) {
         if (supplierFilter !== 'ALL' && item.supplier !== supplierFilter) return false;
         if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
         return true;
       });
-
       var finalList = [];
-      if (tokens.length === 0) {
-        finalList = basePool;
-        renderSimilarNotice(false, '');
-      } else {
-        var scored = basePool.map(function (item) {
-          var res = scoreMatch(item, tokens, queryNorm);
-          return { item: item, score: res.score, exact: res.exact };
-        });
+      if (tokens.length === 0) { finalList = basePool; renderSimilarNotice(false, ''); }
+      else {
+        var scored = basePool.map(function (item) { var res = scoreMatch(item, tokens, queryNorm); return { item: item, score: res.score, exact: res.exact }; });
         var exactMatches = scored.filter(function (s) { return s.exact; }).map(function (s) { return s.item; });
-        if (exactMatches.length > 0) {
-          finalList = exactMatches;
-          renderSimilarNotice(false, '');
-        } else {
-          finalList = scored
-            .filter(function (s) { return s.score > 0; })
-            .sort(function (a, b) { return b.score - a.score || a.item.price - b.item.price; })
-            .map(function (s) { return s.item; });
+        if (exactMatches.length > 0) { finalList = exactMatches; renderSimilarNotice(false, ''); }
+        else {
+          finalList = scored.filter(function (s) { return s.score > 0; }).sort(function (a, b) { return b.score - a.score || a.item.price - b.item.price; }).map(function (s) { return s.item; });
           renderSimilarNotice(finalList.length > 0, rawInput);
         }
       }
-
       finalList.sort(function (a, b) {
         if (sortOrder === 'price-asc') return a.price - b.price;
         if (sortOrder === 'price-desc') return b.price - a.price;
         return new Date(b.updatedAt) - new Date(a.updatedAt);
       });
-
       renderResults(finalList, tokens.length > 0);
     }
 
@@ -1014,23 +1040,11 @@
       var tableBody = document.getElementById('results-table-body');
       var empty = document.getElementById('empty-state');
       var banner = document.getElementById('best-deal-banner');
-
       document.getElementById('results-counter').textContent = 'Mostrando ' + items.length + (items.length === 1 ? ' resultado' : ' resultados');
-
-      if (items.length === 0) {
-        cards.innerHTML = '';
-        tableBody.innerHTML = '';
-        tableWrap.classList.add('hidden');
-        banner.classList.add('hidden');
-        empty.classList.remove('hidden');
-        currentBestDeal = null;
-        return;
-      }
-
+      if (items.length === 0) { cards.innerHTML = ''; tableBody.innerHTML = ''; tableWrap.classList.add('hidden'); banner.classList.add('hidden'); empty.classList.remove('hidden'); currentBestDeal = null; return; }
       empty.classList.add('hidden');
       var prices = items.map(function (i) { return i.price; });
-      var minPrice = Math.min.apply(null, prices);
-      var maxPrice = Math.max.apply(null, prices);
+      var minPrice = Math.min.apply(null, prices), maxPrice = Math.max.apply(null, prices);
       var cheapest = items.reduce(function (a, b) { return a.price <= b.price ? a : b; });
       currentBestDeal = cheapest;
 
@@ -1043,56 +1057,31 @@
         if (items.length > 1) {
           var sorted = items.slice().sort(function (a, b) { return a.price - b.price; });
           var diff = sorted[1].price - cheapest.price;
-          document.getElementById('best-deal-savings').textContent = diff > 0 ? '(Ahorras $' + diff.toFixed(2) + ' vs ' + sorted[1].supplier + ')' : '(Empate en mejor precio)';
-        } else {
-          document.getElementById('best-deal-savings').textContent = '(Único proveedor)';
-        }
-      } else {
-        banner.classList.add('hidden');
-      }
+          document.getElementById('best-deal-savings').textContent = diff > 0 ? '(Ahorras $' + diff.toFixed(2) + ' vs ' + sorted[1].supplier + ')' : '(Empate)';
+        } else document.getElementById('best-deal-savings').textContent = '(Único proveedor)';
+      } else banner.classList.add('hidden');
 
       if (displayMode === 'cards') {
-        tableWrap.classList.add('hidden');
-        cards.classList.remove('hidden');
+        tableWrap.classList.add('hidden'); cards.classList.remove('hidden');
         cards.innerHTML = items.map(function (item) {
           var isCheapest = isSearching && item.id === cheapest.id;
           var fresh = getFreshnessBadge(item.updatedAt);
           var pct = maxPrice === minPrice ? 15 : Math.max(8, Math.min(100, ((item.price - minPrice) / (maxPrice - minPrice)) * 100));
-          var pricesStr = formatPricesList(item);
           return '<div class="' + (isCheapest ? 'best-card' : 'glass-card') + ' rounded-2xl p-4 flex flex-col justify-between gap-3">' +
-            '<div class="space-y-2">' +
-            '<div class="flex items-center justify-between gap-2">' +
-            '<span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">' + escapeHTML(item.category) + '</span>' +
-            '<span class="text-[11px] font-mono px-2 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span>' +
-            '</div>' +
+            '<div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">' + escapeHTML(item.category) + '</span><span class="text-[11px] font-mono px-2 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span></div>' +
             '<h3 class="font-bold text-sm sm:text-base text-white leading-snug">' + escapeHTML(item.name) + '</h3>' +
-            '<div class="flex items-center justify-between text-xs text-slate-400">' +
-            '<button type="button" data-sup="' + escapeAttr(item.supplier) + '" onclick="switchTab(\'suppliers\'); inspectSupplier(this.dataset.sup);" class="font-semibold text-cyan-300 hover:underline">' + escapeHTML(item.supplier) + '</button>' +
-            (isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">MÁS ECONÓMICO</span>' : '') +
-            '</div></div>' +
+            '<div class="flex items-center justify-between text-xs text-slate-400"><button type="button" data-sup="' + escapeAttr(item.supplier) + '" onclick="switchTab(\'suppliers\'); inspectSupplier(this.dataset.sup);" class="font-semibold text-cyan-300 hover:underline">' + escapeHTML(item.supplier) + '</button>' + (isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">MÁS ECONÓMICO</span>' : '') + '</div></div>' +
             '<div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">' +
             (isSearching && items.length > 1 ? '<div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (isCheapest ? 'bg-emerald-400' : 'bg-cyan-500/70') + '" style="width:' + pct + '%"></div></div>' : '') +
-            '<div class="flex items-center justify-between gap-2">' +
-            '<div><div class="text-[10px] font-mono text-slate-500">PRECIOS</div><div class="text-base sm:text-lg font-mono font-extrabold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">' + escapeHTML(pricesStr) + '</div></div>' +
-            '<div class="flex items-center gap-1.5">' +
-            '<button type="button" onclick="editItemPrice(\'' + escapeAttr(item.id) + '\')" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 border border-slate-800">Editar</button>' +
-            '<button type="button" onclick="addToQuote(\'' + escapeAttr(item.id) + '\')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30">+ Cotizar</button>' +
-            '</div></div></div></div>';
+            '<div class="flex items-center justify-between gap-2"><div><div class="text-[10px] font-mono text-slate-500">PRECIOS</div><div class="text-base sm:text-lg font-mono font-extrabold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">' + escapeHTML(formatPricesList(item)) + '</div></div>' +
+            '<div class="flex items-center gap-1.5"><button type="button" onclick="editItemPrice(\'' + escapeAttr(item.id) + '\')" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs text-slate-300 border border-slate-800">Editar</button><button type="button" onclick="addToQuote(\'' + escapeAttr(item.id) + '\')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30">+ Cotizar</button></div></div></div></div>';
         }).join('');
       } else {
-        cards.classList.add('hidden');
-        tableWrap.classList.remove('hidden');
+        cards.classList.add('hidden'); tableWrap.classList.remove('hidden');
         tableBody.innerHTML = items.map(function (item) {
           var isCheapest = isSearching && item.id === cheapest.id;
           var fresh = getFreshnessBadge(item.updatedAt);
-          return '<tr class="' + (isCheapest ? 'bg-emerald-500/10' : 'hover:bg-slate-900/70') + '">' +
-            '<td class="py-2.5 px-4 font-medium text-slate-100">' + escapeHTML(item.name) + '</td>' +
-            '<td class="py-2.5 px-3 text-xs font-mono text-slate-400">' + escapeHTML(item.category) + '</td>' +
-            '<td class="py-2.5 px-3 text-xs font-semibold text-cyan-300">' + escapeHTML(item.supplier) + '</td>' +
-            '<td class="py-2.5 px-3 text-xs font-mono"><span class="px-2 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span></td>' +
-            '<td class="py-2.5 px-4 text-right font-mono font-bold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">' + escapeHTML(formatPricesList(item)) + '</td>' +
-            '<td class="py-2.5 px-4 text-right"><button type="button" onclick="addToQuote(\'' + escapeAttr(item.id) + '\')" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs">+ Cotizar</button></td>' +
-            '</tr>';
+          return '<tr class="' + (isCheapest ? 'bg-emerald-500/10' : 'hover:bg-slate-900/70') + '"><td class="py-2.5 px-4 font-medium text-slate-100">' + escapeHTML(item.name) + '</td><td class="py-2.5 px-3 text-xs font-mono text-slate-400">' + escapeHTML(item.category) + '</td><td class="py-2.5 px-3 text-xs font-semibold text-cyan-300">' + escapeHTML(item.supplier) + '</td><td class="py-2.5 px-3 text-xs font-mono"><span class="px-2 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span></td><td class="py-2.5 px-4 text-right font-mono font-bold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">' + escapeHTML(formatPricesList(item)) + '</td><td class="py-2.5 px-4 text-right"><button type="button" onclick="addToQuote(\'' + escapeAttr(item.id) + '\')" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs">+ Cotizar</button></td></tr>';
         }).join('');
       }
     }
@@ -1103,98 +1092,26 @@
       var val = prompt('Nuevo precio base en $ para ' + item.name, item.price);
       if (val === null) return;
       var parsed = parsePriceToken(val);
-      if (!isNaN(parsed) && parsed > 0) {
-        item.price = parsed;
-        item.prices = [parsed].concat((item.prices || []).slice(1));
-        item.updatedAt = new Date().toISOString();
-        saveToStorage();
-        refreshUI();
-        showToast('Precio actualizado a $' + parsed.toFixed(2));
-      }
+      if (!isNaN(parsed) && parsed > 0) { item.price = parsed; item.prices = [parsed].concat((item.prices || []).slice(1)); item.updatedAt = new Date().toISOString(); saveToStorage(); refreshUI(); showToast('Precio actualizado'); }
     }
 
-    function toggleQuoteDrawer() {
-      var drawer = document.getElementById('quote-drawer');
-      var backdrop = document.getElementById('quote-drawer-backdrop');
-      var isClosed = drawer.classList.contains('translate-x-full');
-      drawer.classList.toggle('translate-x-full', !isClosed);
-      backdrop.classList.toggle('hidden', !isClosed);
-      if (isClosed) renderQuoteDrawer();
-    }
-
-    function addToQuote(id) {
-      var item = inventory.find(function (i) { return i.id === id; });
-      if (!item) return;
-      var existing = quoteCart.find(function (q) { return q.id === id; });
-      if (existing) existing.qty += 1;
-      else quoteCart.push(Object.assign({}, item, { qty: 1 }));
-      updateQuoteBadge();
-      renderQuoteDrawer();
-      showToast('Añadido al cotizador');
-    }
-
-    function addBestDealToQuote() {
-      if (currentBestDeal) addToQuote(currentBestDeal.id);
-    }
-
-    function updateQuoteQty(id, delta) {
-      var idx = quoteCart.findIndex(function (q) { return q.id === id; });
-      if (idx === -1) return;
-      quoteCart[idx].qty += delta;
-      if (quoteCart[idx].qty <= 0) quoteCart.splice(idx, 1);
-      updateQuoteBadge();
-      renderQuoteDrawer();
-    }
-
-    function clearQuote() {
-      quoteCart = [];
-      updateQuoteBadge();
-      renderQuoteDrawer();
-    }
-
-    function updateQuoteBadge() {
-      document.getElementById('quote-count-badge').textContent = quoteCart.reduce(function (acc, i) { return acc + i.qty; }, 0);
-    }
-
-    function setGlobalMargin(val) {
-      globalMargin = val;
-      document.getElementById('global-margin-slider').value = val;
-      document.getElementById('global-margin-input').value = val;
-      renderQuoteDrawer();
-    }
-
-    function updateMarginFromSlider(val) {
-      globalMargin = parseFloat(val) || 0;
-      document.getElementById('global-margin-input').value = globalMargin;
-      renderQuoteDrawer();
-    }
-
-    function updateMarginFromInput(val) {
-      globalMargin = Math.max(0, parseFloat(val) || 0);
-      document.getElementById('global-margin-slider').value = Math.min(60, globalMargin);
-      renderQuoteDrawer();
-    }
+    function toggleQuoteDrawer() { var d = document.getElementById('quote-drawer'), b = document.getElementById('quote-drawer-backdrop'), c = d.classList.contains('translate-x-full'); d.classList.toggle('translate-x-full', !c); b.classList.toggle('hidden', !c); if (c) renderQuoteDrawer(); }
+    function addToQuote(id) { var item = inventory.find(function (i) { return i.id === id; }); if (!item) return; var ex = quoteCart.find(function (q) { return q.id === id; }); if (ex) ex.qty += 1; else quoteCart.push(Object.assign({}, item, { qty: 1 })); updateQuoteBadge(); renderQuoteDrawer(); showToast('Añadido al cotizador'); }
+    function addBestDealToQuote() { if (currentBestDeal) addToQuote(currentBestDeal.id); }
+    function updateQuoteQty(id, delta) { var idx = quoteCart.findIndex(function (q) { return q.id === id; }); if (idx === -1) return; quoteCart[idx].qty += delta; if (quoteCart[idx].qty <= 0) quoteCart.splice(idx, 1); updateQuoteBadge(); renderQuoteDrawer(); }
+    function clearQuote() { quoteCart = []; updateQuoteBadge(); renderQuoteDrawer(); }
+    function updateQuoteBadge() { document.getElementById('quote-count-badge').textContent = quoteCart.reduce(function (acc, i) { return acc + i.qty; }, 0); }
+    function setGlobalMargin(val) { globalMargin = val; document.getElementById('global-margin-slider').value = val; document.getElementById('global-margin-input').value = val; renderQuoteDrawer(); }
+    function updateMarginFromSlider(val) { globalMargin = parseFloat(val) || 0; document.getElementById('global-margin-input').value = globalMargin; renderQuoteDrawer(); }
+    function updateMarginFromInput(val) { globalMargin = Math.max(0, parseFloat(val) || 0); document.getElementById('global-margin-slider').value = Math.min(60, globalMargin); renderQuoteDrawer(); }
 
     function renderQuoteDrawer() {
-      var container = document.getElementById('quote-items-container');
-      var mult = 1 + (globalMargin / 100);
-      if (quoteCart.length === 0) {
-        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Cotizador vacío.</div>';
-        document.getElementById('quote-total-cost').textContent = '$0.00';
-        document.getElementById('quote-total-profit').textContent = '+$0.00';
-        document.getElementById('quote-total-final').textContent = '$0.00';
-        return;
-      }
+      var container = document.getElementById('quote-items-container'), mult = 1 + (globalMargin / 100);
+      if (quoteCart.length === 0) { container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">Cotizador vacío.</div>'; document.getElementById('quote-total-cost').textContent = '$0.00'; document.getElementById('quote-total-profit').textContent = '+$0.00'; document.getElementById('quote-total-final').textContent = '$0.00'; return; }
       var totalCost = 0;
       container.innerHTML = quoteCart.map(function (item) {
-        var subCost = item.price * item.qty;
-        var subClient = subCost * mult;
-        totalCost += subCost;
-        return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">' +
-          '<div class="flex justify-between gap-2"><div class="text-xs font-bold text-slate-100">' + escapeHTML(item.name) + '</div><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -999)" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></div>' +
-          '<div class="flex items-center justify-between text-[11px] font-mono"><span class="text-cyan-400">' + escapeHTML(item.supplier) + ' • $' + item.price.toFixed(2) + '</span><span class="text-emerald-400 font-bold">PVP: $' + subClient.toFixed(2) + '</span></div>' +
-          '<div class="flex items-center gap-2"><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">-</button><span class="font-mono text-xs">' + item.qty + '</span><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', 1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">+</button></div>' +
-          '</div>';
+        var subCost = item.price * item.qty, subClient = subCost * mult; totalCost += subCost;
+        return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2"><div class="flex justify-between gap-2"><div class="text-xs font-bold text-slate-100">' + escapeHTML(item.name) + '</div><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -999)" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></div><div class="flex items-center justify-between text-[11px] font-mono"><span class="text-cyan-400">' + escapeHTML(item.supplier) + ' • $' + item.price.toFixed(2) + '</span><span class="text-emerald-400 font-bold">PVP: $' + subClient.toFixed(2) + '</span></div><div class="flex items-center gap-2"><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', -1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">-</button><span class="font-mono text-xs">' + item.qty + '</span><button type="button" onclick="updateQuoteQty(\'' + escapeAttr(item.id) + '\', 1)" class="px-2 py-0.5 rounded bg-slate-800 text-white">+</button></div></div>';
       }).join('');
       var totalFinal = totalCost * mult;
       document.getElementById('quote-total-cost').textContent = '$' + totalCost.toFixed(2);
@@ -1202,144 +1119,43 @@
       document.getElementById('quote-total-final').textContent = '$' + totalFinal.toFixed(2);
     }
 
-    function copyBestDealWhatsApp() {
-      if (!currentBestDeal) return;
-      var pvp = (currentBestDeal.price * (1 + globalMargin / 100)).toFixed(2);
-      navigator.clipboard.writeText('*TECNISEVEN*\n' + currentBestDeal.name + '\nPrecio: *$' + pvp + '*');
-      showToast('Copiado para WhatsApp');
-    }
-
-    function copyFullQuoteWhatsApp() {
-      if (quoteCart.length === 0) return;
-      var mult = 1 + globalMargin / 100;
-      var total = 0;
-      var lines = quoteCart.map(function (i) {
-        var sub = i.price * i.qty * mult;
-        total += sub;
-        return '(' + i.qty + 'x) ' + i.name + ' - $' + sub.toFixed(2);
-      });
-      navigator.clipboard.writeText('*PRESUPUESTO TECNISEVEN*\n' + lines.join('\n') + '\nTOTAL: *$' + total.toFixed(2) + '*');
-      showToast('Presupuesto copiado');
-    }
+    function copyBestDealWhatsApp() { if (!currentBestDeal) return; navigator.clipboard.writeText('*TECNISEVEN*\n' + currentBestDeal.name + '\nPrecio: *$' + (currentBestDeal.price * (1 + globalMargin / 100)).toFixed(2) + '*'); showToast('Copiado para WhatsApp'); }
+    function copyFullQuoteWhatsApp() { if (quoteCart.length === 0) return; var mult = 1 + globalMargin / 100, total = 0; var lines = quoteCart.map(function (i) { var sub = i.price * i.qty * mult; total += sub; return '(' + i.qty + 'x) ' + i.name + ' - $' + sub.toFixed(2); }); navigator.clipboard.writeText('*PRESUPUESTO TECNISEVEN*\n' + lines.join('\n') + '\nTOTAL: *$' + total.toFixed(2) + '*'); showToast('Presupuesto copiado'); }
 
     function renderSuppliersView() {
       var grid = document.getElementById('suppliers-grid');
       var suppliers = Array.from(new Set(inventory.map(function (i) { return i.supplier; }))).sort();
-      if (suppliers.length === 0) {
-        grid.innerHTML = '<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No hay proveedores registrados aún.</div>';
-        return;
-      }
+      if (suppliers.length === 0) { grid.innerHTML = '<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No hay proveedores registrados aún.</div>'; return; }
       grid.innerHTML = suppliers.map(function (sup) {
         var items = inventory.filter(function (i) { return i.supplier === sup; });
         var latest = items.reduce(function (a, b) { return new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b; });
         var fresh = getFreshnessBadge(latest.updatedAt);
-        return '<div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">' +
-          '<div class="space-y-2"><div class="flex items-center justify-between"><span class="text-xs font-mono px-2.5 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span><span class="text-xs font-mono text-slate-400">' + items.length + ' productos</span></div>' +
-          '<h3 class="text-lg font-extrabold text-white">' + escapeHTML(sup) + '</h3>' +
-          '<p class="text-xs text-slate-400 font-mono">Actualizado: ' + new Date(latest.updatedAt).toLocaleString() + '</p></div>' +
-          '<div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800">' +
-          '<button type="button" data-sup="' + escapeAttr(sup) + '" onclick="inspectSupplier(this.dataset.sup)" class="py-2 px-3 rounded-xl bg-purple-500/15 hover:bg-purple-500 text-purple-300 hover:text-slate-950 font-bold text-xs border border-purple-500/30">Ver Lista</button>' +
-          '<button type="button" data-sup="' + escapeAttr(sup) + '" onclick="quickUpdateSupplier(this.dataset.sup)" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30">Actualizar</button>' +
-          '<button type="button" data-sup="' + escapeAttr(sup) + '" onclick="deleteSupplier(this.dataset.sup)" class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30">Eliminar</button>' +
-          '</div></div>';
+        return '<div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-center justify-between"><span class="text-xs font-mono px-2.5 py-0.5 rounded-full ' + fresh.classes + '">' + fresh.label + '</span><span class="text-xs font-mono text-slate-400">' + items.length + ' productos</span></div><h3 class="text-lg font-extrabold text-white">' + escapeHTML(sup) + '</h3><p class="text-xs text-slate-400 font-mono">Actualizado: ' + new Date(latest.updatedAt).toLocaleString() + '</p></div><div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800"><button type="button" data-sup="' + escapeAttr(sup) + '" onclick="inspectSupplier(this.dataset.sup)" class="py-2 px-3 rounded-xl bg-purple-500/15 hover:bg-purple-500 text-purple-300 hover:text-slate-950 font-bold text-xs border border-purple-500/30">Ver Lista</button><button type="button" data-sup="' + escapeAttr(sup) + '" onclick="quickUpdateSupplier(this.dataset.sup)" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30">Actualizar</button><button type="button" data-sup="' + escapeAttr(sup) + '" onclick="deleteSupplier(this.dataset.sup)" class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30">Eliminar</button></div></div>';
       }).join('');
     }
 
-    function inspectSupplier(supName) {
-      inspectedSupplier = supName;
-      document.getElementById('supplier-inspector').classList.remove('hidden');
-      document.getElementById('inspector-title').textContent = 'Lista cargada: ' + supName;
-      document.getElementById('inspector-filter').value = '';
-      filterInspectorRows();
-    }
+    function inspectSupplier(supName) { inspectedSupplier = supName; document.getElementById('supplier-inspector').classList.remove('hidden'); document.getElementById('inspector-title').textContent = 'Lista cargada: ' + supName; document.getElementById('inspector-filter').value = ''; filterInspectorRows(); }
+    function filterInspectorRows() { var q = (document.getElementById('inspector-filter').value || '').trim().toLowerCase(); var rows = inventory.filter(function (i) { return i.supplier === inspectedSupplier && (!q || (i.name + ' ' + (i.rawLine || '')).toLowerCase().indexOf(q) > -1); }); document.getElementById('inspector-meta').textContent = rows.length + ' línea(s) • Clave local: ' + STORAGE_KEY; document.getElementById('inspector-tbody').innerHTML = rows.map(function (r) { return '<tr><td class="py-2 px-3 font-medium text-white">' + escapeHTML(r.name) + '</td><td class="py-2 px-3 font-mono text-emerald-400">' + escapeHTML(formatPricesList(r)) + '</td><td class="py-2 px-3 font-mono text-slate-400">' + escapeHTML(r.rawLine || '') + '</td></tr>'; }).join(''); }
+    function closeInspector() { document.getElementById('supplier-inspector').classList.add('hidden'); inspectedSupplier = ''; }
+    function quickUpdateSupplier(supName) { switchTab('import'); document.getElementById('import-supplier-name').value = supName; document.getElementById('import-raw-text').focus(); }
+    function deleteSupplier(supName) { if (!confirm('¿Eliminar todos los productos de ' + supName + '?')) return; inventory = inventory.filter(function (i) { return i.supplier !== supName; }); saveToStorage(); refreshUI(); renderSuppliersView(); closeInspector(); showToast('Proveedor eliminado'); }
+    function clearAllDatabase() { if (!confirm('¿Borrar toda la base de datos local?')) return; inventory = []; saveToStorage(); refreshUI(); renderSuppliersView(); closeInspector(); showToast('Base limpiada'); }
 
-    function filterInspectorRows() {
-      var q = (document.getElementById('inspector-filter').value || '').trim().toLowerCase();
-      var rows = inventory.filter(function (i) {
-        if (i.supplier !== inspectedSupplier) return false;
-        if (!q) return true;
-        return (i.name + ' ' + (i.rawLine || '')).toLowerCase().indexOf(q) > -1;
-      });
-      document.getElementById('inspector-meta').textContent = rows.length + ' línea(s) • Clave local: ' + STORAGE_KEY;
-      document.getElementById('inspector-tbody').innerHTML = rows.map(function (r) {
-        return '<tr>' +
-          '<td class="py-2 px-3 font-medium text-white">' + escapeHTML(r.name) + '</td>' +
-          '<td class="py-2 px-3 font-mono text-emerald-400">' + escapeHTML(formatPricesList(r)) + '</td>' +
-          '<td class="py-2 px-3 font-mono text-slate-400">' + escapeHTML(r.rawLine || '') + '</td>' +
-          '</tr>';
-      }).join('');
-    }
-
-    function closeInspector() {
-      document.getElementById('supplier-inspector').classList.add('hidden');
-      inspectedSupplier = '';
-    }
-
-    function quickUpdateSupplier(supName) {
-      switchTab('import');
-      document.getElementById('import-supplier-name').value = supName;
-      document.getElementById('import-raw-text').focus();
-    }
-
-    function deleteSupplier(supName) {
-      if (!confirm('¿Eliminar todos los productos de ' + supName + '?')) return;
-      inventory = inventory.filter(function (i) { return i.supplier !== supName; });
-      saveToStorage();
-      refreshUI();
-      renderSuppliersView();
-      closeInspector();
-      showToast('Proveedor eliminado');
-    }
-
-    function clearAllDatabase() {
-      if (!confirm('¿Borrar toda la base de datos local?')) return;
-      inventory = [];
-      saveToStorage();
-      refreshUI();
-      renderSuppliersView();
-      closeInspector();
-      showToast('Base limpiada');
-    }
-
-    function exportBackupJSON() {
-      var blob = new Blob([JSON.stringify(inventory, null, 2)], { type: 'application/json' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'tecniseven_proveedores.json';
-      a.click();
-    }
-
-    function exportCSV() {
+    function exportBackupJSON() { var blob = new Blob([JSON.stringify(inventory, null, 2)], { type: 'application/json' }); var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tecniseven_proveedores.json'; a.click(); }
+    function exportXLSX() {
       if (inventory.length === 0) return showToast('Sin datos para exportar');
-      var header = 'Proveedor,Categoria,Producto,Precio_Base,Todos_Los_Precios,Fecha\n';
-      var rows = inventory.map(function (i) {
-        return '"' + i.supplier + '","' + i.category + '","' + i.name.replace(/"/g, '""') + '",' + i.price.toFixed(2) + ',"' + formatPricesList(i) + '","' + i.updatedAt + '"';
-      }).join('\n');
-      var blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'tecniseven_precios.csv';
-      a.click();
+      if (!window.XLSX) return showToast('SheetJS no disponible');
+      var rows = inventory.map(function (i) { return { Proveedor: i.supplier, Categoria: i.category, Producto: i.name, Precio_Base: i.price, Todos_Los_Precios: formatPricesList(i), Actualizado: i.updatedAt }; });
+      var ws = XLSX.utils.json_to_sheet(rows);
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Precios');
+      XLSX.writeFile(wb, 'tecniseven_precios.xlsx');
     }
 
     function importBackupJSON(event) {
-      var file = event.target.files && event.target.files[0];
-      if (!file) return;
+      var file = event.target.files && event.target.files[0]; if (!file) return;
       var reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          var data = JSON.parse(e.target.result);
-          if (Array.isArray(data)) {
-            inventory = data;
-            saveToStorage();
-            refreshUI();
-            renderSuppliersView();
-            showToast('Respaldo restaurado');
-          }
-        } catch (err) {
-          showToast('JSON inválido');
-        }
-      };
+      reader.onload = function (e) { try { var data = JSON.parse(e.target.result); if (Array.isArray(data)) { inventory = data; saveToStorage(); refreshUI(); renderSuppliersView(); showToast('Respaldo restaurado'); } } catch (err) { showToast('JSON inválido'); } };
       reader.readAsText(file);
     }
 
@@ -1350,46 +1166,14 @@
         { id: 'd2', name: 'AMD RYZEN 3 3200G BOX', price: 71.00, prices: [71.00], rawLine: 'RYZEN 3 3200G BOX $71.00', category: 'Procesadores', supplier: 'PC-PRO', updatedAt: new Date(now - 2 * 86400000).toISOString() },
         { id: 'd3', name: 'RYZEN 3 3200G OEM', price: 64.00, prices: [64.00], rawLine: 'RYZEN 3 3200G OEM 64', category: 'Procesadores', supplier: 'COMPUNET', updatedAt: new Date(now - 5 * 86400000).toISOString() }
       ];
-      saveToStorage();
-      refreshUI();
-      document.getElementById('search-input').value = '3200G';
-      handleSearch();
-      showToast('Demo cargada (3200G)');
+      saveToStorage(); refreshUI(); document.getElementById('search-input').value = '3200G'; handleSearch(); showToast('Demo cargada (3200G)');
     }
 
-    function getFreshnessBadge(isoDate) {
-      var hrs = (Date.now() - new Date(isoDate).getTime()) / 3600000;
-      if (hrs < 24) return { label: 'Hoy', classes: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' };
-      var days = Math.floor(hrs / 24);
-      if (days < 4) return { label: 'Hace ' + days + 'd', classes: 'bg-amber-500/15 text-amber-300 border border-amber-500/30' };
-      return { label: 'Hace ' + days + 'd', classes: 'bg-rose-500/15 text-rose-300 border border-rose-500/30' };
-    }
-
-    function formatRelativeDate(isoDate) {
-      var d = new Date(isoDate);
-      var hrs = (Date.now() - d.getTime()) / 3600000;
-      if (hrs < 1) return 'Hace unos minutos';
-      if (hrs < 24) return 'Hoy, ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      return d.toLocaleDateString([], { day: '2-digit', month: 'short' });
-    }
-
-    function escapeHTML(str) {
-      return String(str || '').replace(/[&<>"']/g, function (m) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
-      });
-    }
-
-    function escapeAttr(str) {
-      return escapeHTML(str).replace(/`/g, '&#96;');
-    }
-
-    function showToast(msg) {
-      var toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function () { toast.classList.add('translate-y-20', 'opacity-0'); }, 2800);
-    }
+    function getFreshnessBadge(isoDate) { var hrs = (Date.now() - new Date(isoDate).getTime()) / 3600000; if (hrs < 24) return { label: 'Hoy', classes: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' }; var days = Math.floor(hrs / 24); return { label: 'Hace ' + days + 'd', classes: days < 4 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30' }; }
+    function formatRelativeDate(isoDate) { var d = new Date(isoDate), hrs = (Date.now() - d.getTime()) / 3600000; if (hrs < 1) return 'Hace unos minutos'; if (hrs < 24) return 'Hoy, ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); return d.toLocaleDateString([], { day: '2-digit', month: 'short' }); }
+    function escapeHTML(str) { return String(str || '').replace(/[&<>"']/g, function (m) { return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]; }); }
+    function escapeAttr(str) { return escapeHTML(str).replace(/`/g, '`'); }
+    function showToast(msg) { var toast = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; toast.classList.remove('translate-y-20', 'opacity-0'); clearTimeout(window._toastTimer); window._toastTimer = setTimeout(function () { toast.classList.add('translate-y-20', 'opacity-0'); }, 2800); }
   </script>
 </body>
 </html>
