@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TECNISEVEN | Terminal v3.0 — Comparador & Cotizador</title>
+  <title>TECNISEVEN | Terminal v3.1 — Comparador & Cotizador</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,7 +89,7 @@
               TECNISEVEN
             </h1>
             <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
-              TERMINAL v3.0
+              TERMINAL v3.1
             </span>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">Comparador Multi-Proveedor & Cotizador de Armados</p>
@@ -98,27 +98,27 @@
 
       <!-- Navigation Tabs -->
       <nav class="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800">
-        <button onclick="switchTab('search')" id="tab-search" class="tab-btn active px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+        <button type="button" onclick="switchTab('search')" id="tab-search" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           <span>Buscador</span>
         </button>
-        <button onclick="switchTab('import')" id="tab-import" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2 border border-transparent">
+        <button type="button" onclick="switchTab('import')" id="tab-import" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2 border border-transparent">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span>Cargar Listas</span>
         </button>
-        <button onclick="switchTab('suppliers')" id="tab-suppliers" class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2 border border-transparent">
+        <button type="button" onclick="switchTab('suppliers')" id="tab-suppliers" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2 border border-transparent">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
           <span class="hidden md:inline">Proveedores</span>
-          <span id="badge-suppliers-count" class="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.2 rounded-full">0</span>
+          <span id="badge-suppliers-count" class="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded-full">0</span>
         </button>
       </nav>
 
       <!-- Quote Drawer Trigger & Demo Button -->
       <div class="flex items-center gap-2">
-        <button onclick="loadDemoData()" title="Cargar listas de prueba" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
+        <button type="button" onclick="loadDemoData()" title="Cargar listas de prueba" class="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
           <span>⚡ Demo</span>
         </button>
-        <button onclick="toggleQuoteDrawer()" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600/90 to-cyan-600/90 hover:from-purple-500 hover:to-cyan-500 text-white shadow-lg shadow-purple-500/20 transition-all">
+        <button type="button" onclick="toggleQuoteDrawer()" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-purple-600/90 to-cyan-600/90 hover:from-purple-500 hover:to-cyan-500 text-white shadow-lg shadow-purple-500/20 transition-all">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
           <span class="hidden sm:inline">Cotizador</span>
           <span id="quote-count-badge" class="font-mono text-xs bg-slate-950/80 text-cyan-300 px-2 py-0.5 rounded-full border border-cyan-400/30">0</span>
@@ -144,7 +144,7 @@
       </div>
       <div class="flex items-center gap-3">
         <span class="hidden sm:inline text-[11px] text-slate-500">Atajos: <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">/</kbd> Buscar • <kbd class="px-1.5 py-0.5 bg-slate-900 border border-slate-700 rounded text-slate-300">Esc</kbd> Limpiar</span>
-        <button onclick="loadDemoData()" class="lg:hidden text-amber-400 underline">Cargar Demo</button>
+        <button type="button" onclick="loadDemoData()" class="lg:hidden text-amber-400 underline">Cargar Demo</button>
       </div>
     </div>
   </div>
@@ -170,7 +170,7 @@
               placeholder="Buscar componente... Ej: Ryzen 3 3200G, RTX 4060, B550M, NVMe 1TB, DDR4 16GB..." 
               class="w-full pl-11 pr-20 py-3.5 bg-slate-950/90 border border-slate-700/80 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 rounded-xl text-sm sm:text-base text-white placeholder-slate-500 outline-none transition-all font-medium"
             />
-            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 my-auto h-7 px-2.5 text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors">
+            <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-3 my-auto h-7 px-2.5 text-xs font-mono bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors">
               LIMPIAR
             </button>
           </div>
@@ -189,10 +189,10 @@
 
             <!-- View Switcher: Cards vs Dense Table -->
             <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
-              <button onclick="setDisplayMode('cards')" id="btn-mode-cards" title="Vista Tarjetas" class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition-all">
+              <button type="button" onclick="setDisplayMode('cards')" id="btn-mode-cards" title="Vista Tarjetas" class="p-2 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
               </button>
-              <button onclick="setDisplayMode('table')" id="btn-mode-table" title="Vista Tabla Densa (Excel)" class="p-2 rounded-lg text-slate-400 hover:text-white transition-all">
+              <button type="button" onclick="setDisplayMode('table')" id="btn-mode-table" title="Vista Tabla Densa (Excel)" class="p-2 rounded-lg text-slate-400 hover:text-white transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
               </button>
             </div>
@@ -205,7 +205,7 @@
         </div>
       </div>
 
-      <!-- BEST DEAL SPOTLIGHT BANNER (Shows when searching) -->
+      <!-- BEST DEAL SPOTLIGHT BANNER -->
       <div id="best-deal-banner" class="hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-emerald-950/80 via-slate-900/95 to-cyan-950/70 border border-emerald-500/40 shadow-lg shadow-emerald-500/10">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1">
@@ -226,10 +226,10 @@
               <div class="text-[10px] font-mono text-slate-400 uppercase">Costo Base</div>
               <div id="best-deal-price" class="text-2xl sm:text-3xl font-mono font-extrabold text-emerald-400">$0.00</div>
             </div>
-            <button onclick="addBestDealToQuote()" class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
+            <button type="button" onclick="addBestDealToQuote()" class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
               <span>+ Cotizar este</span>
             </button>
-            <button onclick="copyBestDealWhatsApp()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition-all">
+            <button type="button" onclick="copyBestDealWhatsApp()" class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition-all">
               📋 Copiar WA
             </button>
           </div>
@@ -247,9 +247,7 @@
       </div>
 
       <!-- RESULTS CONTAINER: CARDS VIEW -->
-      <div id="results-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <!-- Cards injected dynamically -->
-      </div>
+      <div id="results-cards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
 
       <!-- RESULTS CONTAINER: DENSE TABLE VIEW -->
       <div id="results-table-wrapper" class="hidden glass-panel rounded-2xl overflow-hidden">
@@ -265,9 +263,7 @@
                 <th class="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody id="results-table-body" class="divide-y divide-slate-800/60 text-sm">
-              <!-- Rows injected dynamically -->
-            </tbody>
+            <tbody id="results-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -282,10 +278,10 @@
           Pega la lista de precios de tus proveedores en la pestaña <strong>"Cargar Listas"</strong> o carga los datos de ejemplo para probar el comparador.
         </p>
         <div class="flex justify-center gap-3 pt-2">
-          <button onclick="switchTab('import')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-all">
+          <button type="button" onclick="switchTab('import')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-all">
             + Cargar Lista de Proveedor
           </button>
-          <button onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition-all">
+          <button type="button" onclick="loadDemoData()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition-all">
             ⚡ Cargar Ejemplo
           </button>
         </div>
@@ -298,12 +294,12 @@
         
         <!-- Left Column: Input Form -->
         <div class="lg:col-span-6 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-lg font-bold text-white">Importar / Actualizar Lista</h2>
-              <p class="text-xs text-slate-400">Pega mensajes de WhatsApp, filas de Excel o sube un archivo .TXT / .CSV</p>
+              <p class="text-xs text-slate-400">Pega mensajes de WhatsApp, celdas de Excel o sube un archivo .TXT / .CSV</p>
             </div>
-            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 transition-all">
+            <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 transition-all">
               📁 Subir Archivo
               <input type="file" accept=".txt,.csv" onchange="handleFileUpload(event)" class="hidden" />
             </label>
@@ -316,7 +312,7 @@
                 type="text" 
                 id="import-supplier-name" 
                 list="existing-suppliers-datalist"
-                placeholder="Ej: TechMayorista, Daka, DistriPC..." 
+                placeholder="Ej: DistriTech, Mayorista..." 
                 class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-sm text-white outline-none"
               />
               <datalist id="existing-suppliers-datalist"></datalist>
@@ -333,25 +329,25 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-mono text-slate-400">PEGA LA LISTA TAL CUAL TE LA ENVIARON</label>
-              <button onclick="document.getElementById('import-raw-text').value=''; previewImport();" class="text-[11px] text-slate-500 hover:text-rose-400">Limpiar texto</button>
+              <button type="button" onclick="clearImportBox()" class="text-[11px] text-slate-500 hover:text-rose-400">Limpiar texto</button>
             </div>
             <textarea 
               id="import-raw-text" 
               rows="11" 
               oninput="previewImport()"
               placeholder="Ejemplo de formatos soportados:
-🔥 PROCESADOR AMD RYZEN 3 3200G AM4 — $68
+PROCESADOR AMD RYZEN 3 3200G AM4 — $68
 Ryzen 5 5600G Box .... 125$
 TARJETA VIDEO RTX 4060 8GB MSI VENTUS | $315.00
-SSD NVME 1TB KINGSTON NV2 - 62
-RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
+SSD NVME 1TB KINGSTON NV2	62.50
+RAM DDR4 16GB 3200MHZ CORSAIR: $38,50"
               class="w-full p-3.5 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl text-xs sm:text-sm font-mono text-slate-200 placeholder-slate-600 outline-none leading-relaxed"
             ></textarea>
           </div>
 
           <div class="flex items-center justify-between pt-2">
             <span id="preview-count-label" class="text-xs font-mono text-cyan-400">0 productos detectados</span>
-            <button onclick="saveImportedList()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition-all">
+            <button type="button" onclick="saveImportedList()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition-all">
               💾 Guardar y Actualizar Precios
             </button>
           </div>
@@ -387,25 +383,23 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
           <p class="text-xs text-slate-400">Controla la fecha de actualización de cada distribuidor o exporta tu base de datos</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-          <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 transition-all">
+          <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 border border-slate-700 transition-all">
             ⬇️ Exportar JSON
           </button>
-          <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition-all">
+          <button type="button" onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition-all">
             📊 Exportar Excel (CSV)
           </button>
           <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-purple-300 border border-slate-700 transition-all">
             ⬆️ Restaurar JSON
             <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
           </label>
-          <button onclick="clearAllDatabase()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-semibold text-rose-400 border border-rose-500/30 transition-all">
+          <button type="button" onclick="clearAllDatabase()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-semibold text-rose-400 border border-rose-500/30 transition-all">
             🗑️ Borrar Todo
           </button>
         </div>
       </div>
 
-      <div id="suppliers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Supplier cards injected dynamically -->
-      </div>
+      <div id="suppliers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
   </main>
@@ -421,7 +415,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
         </h3>
         <p class="text-[11px] text-slate-400">Arma combos con margen de ganancia global</p>
       </div>
-      <button onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+      <button type="button" onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
         ✕
       </button>
     </div>
@@ -431,9 +425,9 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       <div class="flex items-center justify-between">
         <label class="text-xs font-mono font-bold text-cyan-300">MARGEN GLOBAL DE GANANCIA (%)</label>
         <div class="flex items-center gap-1.5">
-          <button onclick="setGlobalMargin(15)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">15%</button>
-          <button onclick="setGlobalMargin(20)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">20%</button>
-          <button onclick="setGlobalMargin(25)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">25%</button>
+          <button type="button" onclick="setGlobalMargin(15)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">15%</button>
+          <button type="button" onclick="setGlobalMargin(20)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">20%</button>
+          <button type="button" onclick="setGlobalMargin(25)" class="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-cyan-500/20 text-slate-300">25%</button>
         </div>
       </div>
       <div class="flex items-center gap-3">
@@ -446,9 +440,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
     </div>
 
     <!-- Quote Items List -->
-    <div id="quote-items-container" class="flex-1 overflow-y-auto p-4 space-y-2.5">
-      <!-- Items injected dynamically -->
-    </div>
+    <div id="quote-items-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
 
     <!-- Quote Totals & WhatsApp Export -->
     <div class="p-5 border-t border-slate-800 bg-slate-900/80 space-y-3">
@@ -468,10 +460,10 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button onclick="clearQuote()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all">
+        <button type="button" onclick="clearQuote()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition-all">
           Vaciar Lista
         </button>
-        <button onclick="copyFullQuoteWhatsApp()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all">
+        <button type="button" onclick="copyFullQuoteWhatsApp()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all">
           📋 Copiar Cotización WA
         </button>
       </div>
@@ -481,7 +473,6 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="bg-slate-900 border border-cyan-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
-      <span id="toast-icon">✅</span>
       <span id="toast-msg">Operación completada</span>
     </div>
   </div>
@@ -490,22 +481,31 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
   <script>
     // ==================== STATE & STORAGE ====================
     const STORAGE_KEY = 'tecniseven_terminal_v3_items';
-    let inventory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let inventory = [];
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      inventory = saved ? JSON.parse(saved) : [];
+      if (!Array.isArray(inventory)) inventory = [];
+    } catch (e) {
+      inventory = [];
+    }
+
     let quoteCart = [];
     let globalMargin = 20;
     let selectedCategory = 'ALL';
-    let displayMode = 'cards'; // 'cards' | 'table'
+    let displayMode = 'cards';
     let currentBestDeal = null;
 
     // ==================== INITIALIZATION ====================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', function() {
       refreshUI();
       setupKeyboardShortcuts();
     });
 
     function setupKeyboardShortcuts() {
-      document.addEventListener('keydown', (e) => {
-        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      document.addEventListener('keydown', function(e) {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
           e.preventDefault();
           switchTab('search');
           document.getElementById('search-input').focus();
@@ -517,7 +517,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
         }
         if (e.key === 'Escape') {
           const drawer = document.getElementById('quote-drawer');
-          if (!drawer.classList.contains('translate-x-full')) {
+          if (drawer && !drawer.classList.contains('translate-x-full')) {
             toggleQuoteDrawer();
           } else if (document.getElementById('search-input').value !== '') {
             clearSearch();
@@ -528,17 +528,25 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
 
     // ==================== NAVIGATION & VIEW MODES ====================
     function switchTab(tabName) {
-      ['search', 'import', 'suppliers'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.add('hidden');
-        const btn = document.getElementById(`tab-${t}`);
-        btn.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30');
-        btn.classList.add('text-slate-400', 'border-transparent');
-      });
+      const tabs = ['search', 'import', 'suppliers'];
+      for (let i = 0; i < tabs.length; i++) {
+        const t = tabs[i];
+        const viewEl = document.getElementById('view-' + t);
+        const btnEl = document.getElementById('tab-' + t);
+        if (viewEl) viewEl.classList.add('hidden');
+        if (btnEl) {
+          btnEl.classList.remove('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30');
+          btnEl.classList.add('text-slate-400', 'border-transparent');
+        }
+      }
 
-      document.getElementById(`view-${tabName}`).classList.remove('hidden');
-      const activeBtn = document.getElementById(`tab-${tabName}`);
-      activeBtn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30');
-      activeBtn.classList.remove('text-slate-400', 'border-transparent');
+      const activeView = document.getElementById('view-' + tabName);
+      const activeBtn = document.getElementById('tab-' + tabName);
+      if (activeView) activeView.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-cyan-500/15', 'text-cyan-300', 'border-cyan-500/30');
+        activeBtn.classList.remove('text-slate-400', 'border-transparent');
+      }
 
       if (tabName === 'suppliers') renderSuppliersView();
     }
@@ -558,9 +566,9 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       handleSearch();
     }
 
-    // ==================== INTELLIGENT PARSER ====================
+    // ==================== INTELLIGENT PARSER (ROBUST) ====================
     function detectCategory(name) {
-      const n = name.toUpperCase();
+      const n = String(name || '').toUpperCase();
       if (/\b(RYZEN|INTEL|CORE I3|CORE I5|CORE I7|CORE I9|ATHLON|CELERON|PENTIUM|PROCESADOR|CPU)\b/.test(n)) return 'Procesadores';
       if (/\b(RTX|GTX|RADEON|RX\s?\d{3,4}|GRAFICA|TARJETA DE VIDEO|GPU|GEFORCE)\b/.test(n)) return 'Tarjetas Gráficas';
       if (/\b(B450|B550|A520|A320|X570|B650|X670|H610|B660|B760|Z690|Z790|MOTHERBOARD|TARJETA MADRE|PLACA)\b/.test(n)) return 'Motherboards';
@@ -574,35 +582,38 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
     }
 
     function parseRawLines(rawText) {
+      if (!rawText) return [];
       const lines = rawText.split(/\r?\n/);
       const parsed = [];
 
-      for (let line of lines) {
-        let clean = line.trim();
+      for (let i = 0; i < lines.length; i++) {
+        let clean = lines[i].trim();
         if (!clean || clean.length < 4) continue;
 
-        // Remove common emojis & bullet symbols
-        clean = clean.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}✅🔥⚡⭐💥👉🔹🔸•▪️◾▶️📌💲]+/gu, ' ').trim();
+        // Replace tabs (from Excel copy-paste) with spaces
+        clean = clean.replace(/\t+/g, '  ');
 
-        // Match price patterns: $120, $120.50, 120$, 120.50 USD, - 120, : 120.00, etc.
-        const priceRegex = /(?:USD|\$)?\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:USD|\$|REF|BS)?\s*$/i;
-        let match = clean.match(priceRegex);
+        // Remove common symbols & emojis safely without crashing older browsers
+        clean = clean.replace(/[✅🔥⚡⭐💥👉🔹🔸•▪️◾▶️📌💲✨🚀💻🖥️]+/g, ' ').trim();
 
-        // Fallback: look for $123.45 anywhere near the end
+        // Match price at the end: "$68", "68$", "$ 68.50", "68,50 USD", "- 68", etc.
+        let match = clean.match(/(?:USD|\$)?\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:USD|\$|REF|BS)?\s*$/i);
+
+        // Fallback: look for $123.45 anywhere in the line
         if (!match) {
           match = clean.match(/\$\s*(\d{1,5}(?:[.,]\d{1,2})?)/);
         }
 
         if (match) {
-          let rawPrice = match[1].replace(',', '.');
-          let price = parseFloat(rawPrice);
+          const rawPrice = match[1].replace(',', '.');
+          const price = parseFloat(rawPrice);
 
           if (!isNaN(price) && price > 0 && price < 25000) {
             let namePart = clean.replace(match[0], '').trim();
-            // Clean trailing separators like - : | . /
-            namePart = namePart.replace(/^[\-\:\|\.\•\*\s]+|[\-\:\|\.\•\*\s]+$/g, '').trim();
+            // Clean trailing separators
+            namePart = namePart.replace(/^[\-\:\|\.\•\*\—\–\s]+|[\-\:\|\.\•\*\—\–\s]+$/g, '').trim();
 
-            if (namePart.length >= 3) {
+            if (namePart.length >= 2) {
               parsed.push({
                 name: namePart,
                 price: price,
@@ -615,42 +626,46 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       return parsed;
     }
 
+    function clearImportBox() {
+      document.getElementById('import-raw-text').value = '';
+      previewImport();
+    }
+
     function previewImport() {
       const raw = document.getElementById('import-raw-text').value;
       const items = parseRawLines(raw);
       const container = document.getElementById('import-preview-list');
-      document.getElementById('preview-count-label').textContent = `${items.length} productos detectados`;
+      document.getElementById('preview-count-label').textContent = items.length + ' productos detectados';
 
       if (items.length === 0) {
-        container.innerHTML = `<div class="py-16 text-center text-xs text-slate-500 font-mono">No se detectaron líneas con formato "Producto + Precio"...</div>`;
+        container.innerHTML = '<div class="py-16 text-center text-xs text-slate-500 font-mono">No se detectaron líneas con formato "Producto + Precio"...</div>';
         return;
       }
 
-      container.innerHTML = items.map(item => `
-        <div class="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-900/50 rounded-lg">
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-medium text-slate-200 truncate">${escapeHTML(item.name)}</div>
-            <span class="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">${item.category}</span>
-          </div>
-          <div class="font-mono font-bold text-sm text-emerald-400 shrink-0">
-            $${item.price.toFixed(2)}
-          </div>
-        </div>
-      `).join('');
+      container.innerHTML = items.map(function(item) {
+        return '<div class="py-2.5 px-2 flex items-center justify-between gap-3 hover:bg-slate-900/50 rounded-lg">' +
+          '<div class="min-w-0">' +
+            '<div class="text-xs sm:text-sm font-medium text-slate-200 truncate">' + escapeHTML(item.name) + '</div>' +
+            '<span class="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-1.5 py-0.5 rounded">' + escapeHTML(item.category) + '</span>' +
+          '</div>' +
+          '<div class="font-mono font-bold text-sm text-emerald-400 shrink-0">$' + item.price.toFixed(2) + '</div>' +
+        '</div>';
+      }).join('');
     }
 
     function handleFileUpload(event) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById('import-raw-text').value = e.target.result;
-        if (!document.getElementById('import-supplier-name').value) {
+      reader.onload = function(e) {
+        document.getElementById('import-raw-text').value = e.target.result || '';
+        const supInput = document.getElementById('import-supplier-name');
+        if (!supInput.value.trim()) {
           const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
-          document.getElementById('import-supplier-name').value = baseName.toUpperCase();
+          supInput.value = baseName.toUpperCase();
         }
         previewImport();
-        showToast(`Archivo "${file.name}" cargado`);
+        showToast('Archivo "' + file.name + '" cargado');
       };
       reader.readAsText(file);
     }
@@ -676,31 +691,39 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       const nowISO = new Date().toISOString();
 
       if (mode === 'replace') {
-        inventory = inventory.filter(item => item.supplier.toUpperCase() !== supplierName);
+        inventory = inventory.filter(function(item) {
+          return item.supplier.toUpperCase() !== supplierName;
+        });
       }
 
-      const newRecords = parsedItems.map((p, idx) => ({
-        id: `${Date.now()}_${idx}_${Math.random().toString(36).substr(2, 5)}`,
-        name: p.name,
-        price: p.price,
-        category: p.category,
-        supplier: supplierName,
-        updatedAt: nowISO
-      }));
+      const newRecords = parsedItems.map(function(p, idx) {
+        return {
+          id: Date.now() + '_' + idx + '_' + Math.random().toString(36).substr(2, 5),
+          name: p.name,
+          price: p.price,
+          category: p.category,
+          supplier: supplierName,
+          updatedAt: nowISO
+        };
+      });
 
-      inventory = [...newRecords, ...inventory];
+      inventory = newRecords.concat(inventory);
       saveToStorage();
 
       document.getElementById('import-raw-text').value = '';
       previewImport();
       refreshUI();
       switchTab('search');
-      showToast(`✅ ${newRecords.length} productos actualizados para ${supplierName}`);
+      showToast('✅ ' + newRecords.length + ' productos actualizados para ' + supplierName);
     }
 
     // ==================== SEARCH, FILTER & RENDER ====================
     function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+      } catch (e) {
+        showToast('⚠️ Error guardando en el navegador (almacenamiento lleno)');
+      }
     }
 
     function refreshUI() {
@@ -712,12 +735,14 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
 
     function updateStats() {
       document.getElementById('stat-total-items').textContent = inventory.length;
-      const suppliers = [...new Set(inventory.map(i => i.supplier))];
+      const suppliers = Array.from(new Set(inventory.map(function(i) { return i.supplier; })));
       document.getElementById('stat-total-suppliers').textContent = suppliers.length;
       document.getElementById('badge-suppliers-count').textContent = suppliers.length;
 
       if (inventory.length > 0) {
-        const latest = inventory.reduce((a, b) => new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b);
+        const latest = inventory.reduce(function(a, b) {
+          return new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b;
+        });
         document.getElementById('stat-last-update').textContent = formatRelativeDate(latest.updatedAt);
       } else {
         document.getElementById('stat-last-update').textContent = 'Sin datos';
@@ -725,36 +750,38 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
     }
 
     function updateSupplierDropdowns() {
-      const suppliers = [...new Set(inventory.map(i => i.supplier))].sort();
+      const suppliers = Array.from(new Set(inventory.map(function(i) { return i.supplier; }))).sort();
       const select = document.getElementById('filter-supplier');
       const datalist = document.getElementById('existing-suppliers-datalist');
 
       const currentVal = select.value;
-      select.innerHTML = `<option value="ALL">Todos los proveedores (${suppliers.length})</option>` +
-        suppliers.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
-      if (suppliers.includes(currentVal)) select.value = currentVal;
+      select.innerHTML = '<option value="ALL">Todos los proveedores (' + suppliers.length + ')</option>' +
+        suppliers.map(function(s) {
+          return '<option value="' + escapeHTML(s) + '">' + escapeHTML(s) + '</option>';
+        }).join('');
+      if (suppliers.indexOf(currentVal) !== -1) select.value = currentVal;
 
-      datalist.innerHTML = suppliers.map(s => `<option value="${escapeHTML(s)}">`).join('');
+      datalist.innerHTML = suppliers.map(function(s) {
+        return '<option value="' + escapeHTML(s) + '">';
+      }).join('');
     }
 
     function renderCategoryPills() {
-      const categories = ['ALL', ...new Set(inventory.map(i => i.category))];
+      const cats = Array.from(new Set(inventory.map(function(i) { return i.category; })));
+      const categories = ['ALL'].concat(cats);
       const container = document.getElementById('category-pills');
 
-      container.innerHTML = categories.map(cat => {
+      container.innerHTML = categories.map(function(cat) {
         const isActive = selectedCategory === cat;
         const label = cat === 'ALL' ? 'Todos' : cat;
-        const count = cat === 'ALL' ? inventory.length : inventory.filter(i => i.category === cat).length;
-        return `
-          <button onclick="selectCategory('${escapeHTML(cat)}')" class="shrink-0 px-3 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
-            isActive 
-              ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20' 
-              : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
-          }">
-            <span>${escapeHTML(label)}</span>
-            <span class="text-[10px] font-mono opacity-80">(${count})</span>
-          </button>
-        `;
+        const count = cat === 'ALL' ? inventory.length : inventory.filter(function(i) { return i.category === cat; }).length;
+        const cls = isActive 
+          ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20' 
+          : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800';
+        return '<button type="button" onclick="selectCategory(\'' + escapeJS(cat) + '\')" class="shrink-0 px-3 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ' + cls + '">' +
+          '<span>' + escapeHTML(label) + '</span>' +
+          '<span class="text-[10px] font-mono opacity-80">(' + count + ')</span>' +
+        '</button>';
       }).join('');
     }
 
@@ -776,21 +803,19 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
 
       document.getElementById('clear-search-btn').classList.toggle('hidden', query.length === 0);
 
-      // Token-based smart search (e.g., "ryzen 3200g" matches "PROCESADOR AMD RYZEN 3 3200G")
       const tokens = query.split(/\s+/).filter(Boolean);
 
-      let filtered = inventory.filter(item => {
+      const filtered = inventory.filter(function(item) {
         if (supplierFilter !== 'ALL' && item.supplier !== supplierFilter) return false;
         if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
         if (tokens.length > 0) {
-          const haystack = `${item.name} ${item.supplier} ${item.category}`.toLowerCase();
-          return tokens.every(t => haystack.includes(t));
+          const haystack = (item.name + ' ' + item.supplier + ' ' + item.category).toLowerCase();
+          return tokens.every(function(t) { return haystack.indexOf(t) !== -1; });
         }
         return true;
       });
 
-      // Sort
-      filtered.sort((a, b) => {
+      filtered.sort(function(a, b) {
         if (sortOrder === 'price-asc') return a.price - b.price;
         if (sortOrder === 'price-desc') return b.price - a.price;
         if (sortOrder === 'date-desc') return new Date(b.updatedAt) - new Date(a.updatedAt);
@@ -807,7 +832,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       const emptyState = document.getElementById('empty-state');
       const bestBanner = document.getElementById('best-deal-banner');
 
-      document.getElementById('results-counter').textContent = `Mostrando ${items.length} resultado${items.length === 1 ? '' : 's'}`;
+      document.getElementById('results-counter').textContent = 'Mostrando ' + items.length + ' resultado' + (items.length === 1 ? '' : 's');
 
       if (items.length === 0) {
         cardsContainer.innerHTML = '';
@@ -821,138 +846,102 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
 
       emptyState.classList.add('hidden');
 
-      // Price stats for visual range bar
-      const prices = items.map(i => i.price);
-      const minPrice = Math.min(...prices);
-      const maxPrice = Math.max(...prices);
-      const cheapestItem = items.reduce((a, b) => a.price <= b.price ? a : b);
+      const prices = items.map(function(i) { return i.price; });
+      const minPrice = Math.min.apply(null, prices);
+      const maxPrice = Math.max.apply(null, prices);
+      const cheapestItem = items.reduce(function(a, b) { return a.price <= b.price ? a : b; });
       currentBestDeal = cheapestItem;
 
-      // Show Best Deal Spotlight when user is searching and there are results
       if (isSearching && items.length >= 1) {
         bestBanner.classList.remove('hidden');
         document.getElementById('best-deal-title').textContent = cheapestItem.name;
         document.getElementById('best-deal-supplier').textContent = cheapestItem.supplier;
-        document.getElementById('best-deal-price').textContent = `$${cheapestItem.price.toFixed(2)}`;
-        document.getElementById('best-deal-freshness').textContent = `• Actualizado: ${formatRelativeDate(cheapestItem.updatedAt)}`;
+        document.getElementById('best-deal-price').textContent = '$' + cheapestItem.price.toFixed(2);
+        document.getElementById('best-deal-freshness').textContent = '• Actualizado: ' + formatRelativeDate(cheapestItem.updatedAt);
 
         if (items.length > 1) {
-          const sortedByPrice = [...items].sort((a, b) => a.price - b.price);
+          const sortedByPrice = items.slice().sort(function(a, b) { return a.price - b.price; });
           const secondPrice = sortedByPrice[1].price;
           const diff = secondPrice - cheapestItem.price;
           document.getElementById('best-deal-savings').textContent = diff > 0 
-            ? `(Ahorras $${diff.toFixed(2)} vs ${sortedByPrice[1].supplier})` 
-            : `(Empatado en mejor precio)`;
+            ? '(Ahorras $' + diff.toFixed(2) + ' vs ' + sortedByPrice[1].supplier + ')' 
+            : '(Empatado en mejor precio)';
         } else {
-          document.getElementById('best-deal-savings').textContent = `(Único proveedor con stock listado)`;
+          document.getElementById('best-deal-savings').textContent = '(Único proveedor con stock listado)';
         }
       } else {
         bestBanner.classList.add('hidden');
       }
 
-      // Render Mode: Cards vs Dense Table
       if (displayMode === 'cards') {
         tableWrapper.classList.add('hidden');
         cardsContainer.classList.remove('hidden');
 
-        cardsContainer.innerHTML = items.map(item => {
+        cardsContainer.innerHTML = items.map(function(item) {
           const isCheapest = isSearching && item.id === cheapestItem.id;
           const freshness = getFreshnessBadge(item.updatedAt);
           const rangePct = maxPrice === minPrice ? 15 : Math.max(8, Math.min(100, ((item.price - minPrice) / (maxPrice - minPrice)) * 100));
 
-          return `
-            <div class="${isCheapest ? 'best-card' : 'glass-card'} rounded-2xl p-4 flex flex-col justify-between gap-3">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800/90 text-cyan-300 border border-slate-700/80">
-                    ${escapeHTML(item.category)}
-                  </span>
-                  <span class="text-[11px] font-mono px-2 py-0.5 rounded-full flex items-center gap-1.5 ${freshness.classes}">
-                    <span class="w-1.5 h-1.5 rounded-full ${freshness.dot}"></span>
-                    ${freshness.label}
-                  </span>
-                </div>
+          const barHTML = (isSearching && items.length > 1)
+            ? '<div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full rounded-full ' + (isCheapest ? 'bg-emerald-400' : 'bg-cyan-500/70') + '" style="width: ' + rangePct + '%"></div></div>'
+            : '';
 
-                <h3 class="font-bold text-sm sm:text-base text-white leading-snug line-clamp-2" title="${escapeHTML(item.name)}">
-                  ${escapeHTML(item.name)}
-                </h3>
-
-                <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
-                  <span class="font-semibold text-slate-300 flex items-center gap-1.5">
-                    🏢 ${escapeHTML(item.supplier)}
-                  </span>
-                  ${isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">★ MÁS ECONÓMICO</span>' : ''}
-                </div>
-              </div>
-
-              <!-- Price Bar & Actions -->
-              <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
-                ${isSearching && items.length > 1 ? `
-                  <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full ${isCheapest ? 'bg-emerald-400' : 'bg-cyan-500/70'}" style="width: ${rangePct}%"></div>
-                  </div>
-                ` : ''}
-
-                <div class="flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-[10px] font-mono text-slate-500">COSTO BASE</div>
-                    <div class="text-xl sm:text-2xl font-mono font-extrabold ${isCheapest ? 'text-emerald-400' : 'text-white'}">
-                      $${item.price.toFixed(2)}
-                    </div>
-                  </div>
-
-                  <div class="flex items-center gap-1.5">
-                    <button onclick="editItemPrice('${item.id}')" title="Editar precio" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 transition-colors">
-                      ✏️
-                    </button>
-                    <button onclick="addToQuote('${item.id}')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30 transition-all">
-                      + Cotizar
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
+          return '<div class="' + (isCheapest ? 'best-card' : 'glass-card') + ' rounded-2xl p-4 flex flex-col justify-between gap-3">' +
+            '<div class="space-y-2">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-800/90 text-cyan-300 border border-slate-700/80">' + escapeHTML(item.category) + '</span>' +
+                '<span class="text-[11px] font-mono px-2 py-0.5 rounded-full flex items-center gap-1.5 ' + freshness.classes + '">' +
+                  '<span class="w-1.5 h-1.5 rounded-full ' + freshness.dot + '"></span>' + freshness.label +
+                '</span>' +
+              '</div>' +
+              '<h3 class="font-bold text-sm sm:text-base text-white leading-snug line-clamp-2" title="' + escapeHTML(item.name) + '">' + escapeHTML(item.name) + '</h3>' +
+              '<div class="flex items-center justify-between text-xs text-slate-400 pt-1">' +
+                '<span class="font-semibold text-slate-300 flex items-center gap-1.5">🏢 ' + escapeHTML(item.supplier) + '</span>' +
+                (isCheapest ? '<span class="text-[10px] font-mono font-bold text-emerald-400">★ MÁS ECONÓMICO</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">' +
+              barHTML +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div>' +
+                  '<div class="text-[10px] font-mono text-slate-500">COSTO BASE</div>' +
+                  '<div class="text-xl sm:text-2xl font-mono font-extrabold ' + (isCheapest ? 'text-emerald-400' : 'text-white') + '">$' + item.price.toFixed(2) + '</div>' +
+                '</div>' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<button type="button" onclick="editItemPrice(\'' + escapeJS(item.id) + '\')" title="Editar precio" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-800 transition-colors">✏️</button>' +
+                  '<button type="button" onclick="addToQuote(\'' + escapeJS(item.id) + '\')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30 transition-all">+ Cotizar</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
         }).join('');
       } else {
-        // Dense Table View
         cardsContainer.classList.add('hidden');
         tableWrapper.classList.remove('hidden');
 
-        tableBody.innerHTML = items.map(item => {
+        tableBody.innerHTML = items.map(function(item) {
           const isCheapest = isSearching && item.id === cheapestItem.id;
           const freshness = getFreshnessBadge(item.updatedAt);
-          return `
-            <tr class="${isCheapest ? 'bg-emerald-500/10' : 'hover:bg-slate-900/70'} transition-colors">
-              <td class="py-2.5 px-4 font-medium text-slate-100">
-                ${isCheapest ? '<span class="text-emerald-400 font-bold mr-1">★</span>' : ''}
-                ${escapeHTML(item.name)}
-              </td>
-              <td class="py-2.5 px-3 text-xs font-mono text-slate-400">${escapeHTML(item.category)}</td>
-              <td class="py-2.5 px-3 text-xs font-semibold text-cyan-300">${escapeHTML(item.supplier)}</td>
-              <td class="py-2.5 px-3 text-xs font-mono">
-                <span class="px-2 py-0.5 rounded-full ${freshness.classes}">${freshness.label}</span>
-              </td>
-              <td class="py-2.5 px-4 text-right font-mono font-bold ${isCheapest ? 'text-emerald-400 text-base' : 'text-white'}">
-                $${item.price.toFixed(2)}
-              </td>
-              <td class="py-2.5 px-4 text-right">
-                <div class="inline-flex items-center gap-1.5">
-                  <button onclick="editItemPrice('${item.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs">✏️</button>
-                  <button onclick="addToQuote('${item.id}')" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs transition-all">+ Cotizar</button>
-                </div>
-              </td>
-            </tr>
-          `;
+          return '<tr class="' + (isCheapest ? 'bg-emerald-500/10' : 'hover:bg-slate-900/70') + ' transition-colors">' +
+            '<td class="py-2.5 px-4 font-medium text-slate-100">' + (isCheapest ? '<span class="text-emerald-400 font-bold mr-1">★</span>' : '') + escapeHTML(item.name) + '</td>' +
+            '<td class="py-2.5 px-3 text-xs font-mono text-slate-400">' + escapeHTML(item.category) + '</td>' +
+            '<td class="py-2.5 px-3 text-xs font-semibold text-cyan-300">' + escapeHTML(item.supplier) + '</td>' +
+            '<td class="py-2.5 px-3 text-xs font-mono"><span class="px-2 py-0.5 rounded-full ' + freshness.classes + '">' + freshness.label + '</span></td>' +
+            '<td class="py-2.5 px-4 text-right font-mono font-bold ' + (isCheapest ? 'text-emerald-400 text-base' : 'text-white') + '">$' + item.price.toFixed(2) + '</td>' +
+            '<td class="py-2.5 px-4 text-right"><div class="inline-flex items-center gap-1.5">' +
+              '<button type="button" onclick="editItemPrice(\'' + escapeJS(item.id) + '\')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs">✏️</button>' +
+              '<button type="button" onclick="addToQuote(\'' + escapeJS(item.id) + '\')" class="px-2.5 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs transition-all">+ Cotizar</button>' +
+            '</div></td>' +
+          '</tr>';
         }).join('');
       }
     }
 
     // ==================== QUICK EDIT PRICE ====================
     function editItemPrice(id) {
-      const item = inventory.find(i => i.id === id);
+      const item = inventory.find(function(i) { return i.id === id; });
       if (!item) return;
-      const newVal = prompt(`Nuevo precio en $ para:\n${item.name}\n(Proveedor: ${item.supplier})`, item.price);
+      const newVal = prompt('Nuevo precio en $ para:\n' + item.name + '\n(Proveedor: ' + item.supplier + ')', item.price);
       if (newVal !== null) {
         const parsed = parseFloat(newVal.replace(',', '.'));
         if (!isNaN(parsed) && parsed > 0) {
@@ -960,7 +949,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
           item.updatedAt = new Date().toISOString();
           saveToStorage();
           refreshUI();
-          showToast(`Precio actualizado a $${parsed.toFixed(2)}`);
+          showToast('Precio actualizado a $' + parsed.toFixed(2));
         }
       }
     }
@@ -982,18 +971,25 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
     }
 
     function addToQuote(id) {
-      const item = inventory.find(i => i.id === id);
+      const item = inventory.find(function(i) { return i.id === id; });
       if (!item) return;
 
-      const existing = quoteCart.find(q => q.id === id);
+      const existing = quoteCart.find(function(q) { return q.id === id; });
       if (existing) {
         existing.qty += 1;
       } else {
-        quoteCart.push({ ...item, qty: 1 });
+        quoteCart.push({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          category: item.category,
+          supplier: item.supplier,
+          qty: 1
+        });
       }
       updateQuoteBadge();
       renderQuoteDrawer();
-      showToast(`Añadido al cotizador: ${item.name.slice(0, 28)}...`);
+      showToast('Añadido al cotizador: ' + item.name.slice(0, 28) + '...');
     }
 
     function addBestDealToQuote() {
@@ -1001,7 +997,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
     }
 
     function updateQuoteQty(id, delta) {
-      const idx = quoteCart.findIndex(q => q.id === id);
+      const idx = quoteCart.findIndex(function(q) { return q.id === id; });
       if (idx === -1) return;
       quoteCart[idx].qty += delta;
       if (quoteCart[idx].qty <= 0) quoteCart.splice(idx, 1);
@@ -1016,7 +1012,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
     }
 
     function updateQuoteBadge() {
-      const count = quoteCart.reduce((acc, item) => acc + item.qty, 0);
+      const count = quoteCart.reduce(function(acc, item) { return acc + item.qty; }, 0);
       document.getElementById('quote-count-badge').textContent = count;
     }
 
@@ -1044,13 +1040,11 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       const multiplier = 1 + (globalMargin / 100);
 
       if (quoteCart.length === 0) {
-        container.innerHTML = `
-          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-500 space-y-2">
-            <span class="text-3xl">🛒</span>
-            <p class="text-xs font-mono">Tu cotizador está vacío.</p>
-            <p class="text-[11px] max-w-[220px]">Pulsa "+ Cotizar" en cualquier componente para armar un presupuesto con margen global.</p>
-          </div>
-        `;
+        container.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-500 space-y-2">' +
+          '<span class="text-3xl">🛒</span>' +
+          '<p class="text-xs font-mono">Tu cotizador está vacío.</p>' +
+          '<p class="text-[11px] max-w-[220px]">Pulsa "+ Cotizar" en cualquier componente para armar un presupuesto con margen global.</p>' +
+        '</div>';
         document.getElementById('quote-total-cost').textContent = '$0.00';
         document.getElementById('quote-total-profit').textContent = '+$0.00';
         document.getElementById('quote-total-final').textContent = '$0.00';
@@ -1059,39 +1053,37 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
 
       let totalCost = 0;
 
-      container.innerHTML = quoteCart.map(item => {
+      container.innerHTML = quoteCart.map(function(item) {
         const lineCost = item.price * item.qty;
         const lineClient = lineCost * multiplier;
         totalCost += lineCost;
 
-        return `
-          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
-            <div class="flex justify-between items-start gap-2">
-              <div class="text-xs font-bold text-slate-100 leading-snug">${escapeHTML(item.name)}</div>
-              <button onclick="updateQuoteQty('${item.id}', -999)" class="text-slate-500 hover:text-rose-400 text-xs">✕</button>
-            </div>
-            <div class="flex items-center justify-between text-[11px] font-mono">
-              <span class="text-cyan-400">${escapeHTML(item.supplier)} • Base: $${item.price.toFixed(2)}</span>
-              <span class="text-emerald-400 font-bold">PVP: $${lineClient.toFixed(2)}</span>
-            </div>
-            <div class="flex items-center justify-between pt-1">
-              <div class="flex items-center gap-2 bg-slate-950 rounded-lg border border-slate-800 px-2 py-0.5">
-                <button onclick="updateQuoteQty('${item.id}', -1)" class="text-slate-400 hover:text-white font-bold px-1">-</button>
-                <span class="font-mono text-xs text-white">${item.qty}</span>
-                <button onclick="updateQuoteQty('${item.id}', 1)" class="text-slate-400 hover:text-white font-bold px-1">+</button>
-              </div>
-              <span class="text-[11px] font-mono text-slate-400">Subtotal costo: $${lineCost.toFixed(2)}</span>
-            </div>
-          </div>
-        `;
+        return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">' +
+          '<div class="flex justify-between items-start gap-2">' +
+            '<div class="text-xs font-bold text-slate-100 leading-snug">' + escapeHTML(item.name) + '</div>' +
+            '<button type="button" onclick="updateQuoteQty(\'' + escapeJS(item.id) + '\', -999)" class="text-slate-500 hover:text-rose-400 text-xs">✕</button>' +
+          '</div>' +
+          '<div class="flex items-center justify-between text-[11px] font-mono">' +
+            '<span class="text-cyan-400">' + escapeHTML(item.supplier) + ' • Base: $' + item.price.toFixed(2) + '</span>' +
+            '<span class="text-emerald-400 font-bold">PVP: $' + lineClient.toFixed(2) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center justify-between pt-1">' +
+            '<div class="flex items-center gap-2 bg-slate-950 rounded-lg border border-slate-800 px-2 py-0.5">' +
+              '<button type="button" onclick="updateQuoteQty(\'' + escapeJS(item.id) + '\', -1)" class="text-slate-400 hover:text-white font-bold px-1">-</button>' +
+              '<span class="font-mono text-xs text-white">' + item.qty + '</span>' +
+              '<button type="button" onclick="updateQuoteQty(\'' + escapeJS(item.id) + '\', 1)" class="text-slate-400 hover:text-white font-bold px-1">+</button>' +
+            '</div>' +
+            '<span class="text-[11px] font-mono text-slate-400">Subtotal costo: $' + lineCost.toFixed(2) + '</span>' +
+          '</div>' +
+        '</div>';
       }).join('');
 
       const totalFinal = totalCost * multiplier;
       const totalProfit = totalFinal - totalCost;
 
-      document.getElementById('quote-total-cost').textContent = `$${totalCost.toFixed(2)}`;
-      document.getElementById('quote-total-profit').textContent = `+$${totalProfit.toFixed(2)} (${globalMargin}%)`;
-      document.getElementById('quote-total-final').textContent = `$${totalFinal.toFixed(2)}`;
+      document.getElementById('quote-total-cost').textContent = '$' + totalCost.toFixed(2);
+      document.getElementById('quote-total-profit').textContent = '+$' + totalProfit.toFixed(2) + ' (' + globalMargin + '%)';
+      document.getElementById('quote-total-final').textContent = '$' + totalFinal.toFixed(2);
     }
 
     // ==================== WHATSAPP COPY HELPERS ====================
@@ -1099,9 +1091,8 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       if (!currentBestDeal) return;
       const multiplier = 1 + (globalMargin / 100);
       const pvp = (currentBestDeal.price * multiplier).toFixed(2);
-      const text = `*TECNISEVEN — Cotización Rápida* 💻⚡\n\n🔹 *${currentBestDeal.name}*\n💲 Precio: *$${pvp}*\n\n_Disponible para entrega inmediata / envío nacional._`;
-      navigator.clipboard.writeText(text);
-      showToast(`Copiado para WhatsApp (con +${globalMargin}% margen)`);
+      const text = '*TECNISEVEN — Cotización Rápida* 💻⚡\n\n🔹 *' + currentBestDeal.name + '*\n💲 Precio: *$' + pvp + '*\n\n_Disponible para entrega inmediata / envío nacional._';
+      copyText(text, 'Copiado para WhatsApp (con +' + globalMargin + '% margen)');
     }
 
     function copyFullQuoteWhatsApp() {
@@ -1109,52 +1100,69 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       const multiplier = 1 + (globalMargin / 100);
       let totalFinal = 0;
 
-      const lines = quoteCart.map(item => {
+      const lines = quoteCart.map(function(item) {
         const subClient = item.price * item.qty * multiplier;
         totalFinal += subClient;
-        return `▫️ (${item.qty}x) *${item.name}* — $${subClient.toFixed(2)}`;
+        return '▫️ (' + item.qty + 'x) *' + item.name + '* — $' + subClient.toFixed(2);
       });
 
-      const msg = `*PRESUPUESTO TECNISEVEN* 🖥️🔥\n\n${lines.join('\n')}\n\n💰 *TOTAL: $${totalFinal.toFixed(2)}*\n\n_Precios sujetos a disponibilidad._`;
-      navigator.clipboard.writeText(msg);
-      showToast('📋 Presupuesto completo copiado al portapapeles');
+      const msg = '*PRESUPUESTO TECNISEVEN* 🖥️🔥\n\n' + lines.join('\n') + '\n\n💰 *TOTAL: $' + totalFinal.toFixed(2) + '*\n\n_Precios sujetos a disponibilidad._';
+      copyText(msg, '📋 Presupuesto completo copiado al portapapeles');
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast(successMsg);
+        }).catch(function() {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg);
     }
 
     // ==================== SUPPLIERS MANAGEMENT & BACKUPS ====================
     function renderSuppliersView() {
       const grid = document.getElementById('suppliers-grid');
-      const suppliers = [...new Set(inventory.map(i => i.supplier))].sort();
+      const suppliers = Array.from(new Set(inventory.map(function(i) { return i.supplier; }))).sort();
 
       if (suppliers.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No hay proveedores registrados aún.</div>`;
+        grid.innerHTML = '<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No hay proveedores registrados aún.</div>';
         return;
       }
 
-      grid.innerHTML = suppliers.map(sup => {
-        const items = inventory.filter(i => i.supplier === sup);
-        const latest = items.reduce((a, b) => new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b);
+      grid.innerHTML = suppliers.map(function(sup) {
+        const items = inventory.filter(function(i) { return i.supplier === sup; });
+        const latest = items.reduce(function(a, b) {
+          return new Date(a.updatedAt) > new Date(b.updatedAt) ? a : b;
+        });
         const freshness = getFreshnessBadge(latest.updatedAt);
 
-        return `
-          <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-mono px-2.5 py-0.5 rounded-full ${freshness.classes}">${freshness.label}</span>
-                <span class="text-xs font-mono text-slate-400">${items.length} productos</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-white">🏢 ${escapeHTML(sup)}</h3>
-              <p class="text-xs text-slate-400 font-mono">Actualizado: ${new Date(latest.updatedAt).toLocaleString()}</p>
-            </div>
-            <div class="flex items-center gap-2 pt-3 border-t border-slate-800">
-              <button onclick="quickUpdateSupplier('${escapeHTML(sup)}')" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30 transition-all">
-                🔄 Actualizar Lista
-              </button>
-              <button onclick="deleteSupplier('${escapeHTML(sup)}')" class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30 transition-all">
-                Eliminar
-              </button>
-            </div>
-          </div>
-        `;
+        return '<div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">' +
+          '<div class="space-y-2">' +
+            '<div class="flex items-center justify-between">' +
+              '<span class="text-xs font-mono px-2.5 py-0.5 rounded-full ' + freshness.classes + '">' + freshness.label + '</span>' +
+              '<span class="text-xs font-mono text-slate-400">' + items.length + ' productos</span>' +
+            '</div>' +
+            '<h3 class="text-lg font-extrabold text-white">🏢 ' + escapeHTML(sup) + '</h3>' +
+            '<p class="text-xs text-slate-400 font-mono">Actualizado: ' + new Date(latest.updatedAt).toLocaleString() + '</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 pt-3 border-t border-slate-800">' +
+            '<button type="button" onclick="quickUpdateSupplier(\'' + escapeJS(sup) + '\')" class="flex-1 py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-xs border border-cyan-500/30 transition-all">🔄 Actualizar Lista</button>' +
+            '<button type="button" onclick="deleteSupplier(\'' + escapeJS(sup) + '\')" class="py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30 transition-all">Eliminar</button>' +
+          '</div>' +
+        '</div>';
       }).join('');
     }
 
@@ -1165,12 +1173,12 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
     }
 
     function deleteSupplier(supName) {
-      if (!confirm(`¿Eliminar todos los productos de ${supName}?`)) return;
-      inventory = inventory.filter(i => i.supplier !== supName);
+      if (!confirm('¿Eliminar todos los productos de ' + supName + '?')) return;
+      inventory = inventory.filter(function(i) { return i.supplier !== supName; });
       saveToStorage();
       refreshUI();
       renderSuppliersView();
-      showToast(`Proveedor ${supName} eliminado`);
+      showToast('Proveedor ' + supName + ' eliminado');
     }
 
     function clearAllDatabase() {
@@ -1187,29 +1195,29 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tecniseven_proveedores_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = 'tecniseven_proveedores_' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
     }
 
     function exportCSV() {
       if (inventory.length === 0) return showToast('No hay datos para exportar');
       const header = 'Proveedor,Categoria,Producto,Precio_USD,Fecha_Actualizacion\n';
-      const rows = inventory.map(i => 
-        `"${i.supplier.replace(/"/g, '""')}","${i.category}","${i.name.replace(/"/g, '""')}",${i.price.toFixed(2)},"${i.updatedAt}"`
-      ).join('\n');
+      const rows = inventory.map(function(i) {
+        return '"' + i.supplier.replace(/"/g, '""') + '","' + i.category + '","' + i.name.replace(/"/g, '""') + '",' + i.price.toFixed(2) + ',"' + i.updatedAt + '"';
+      }).join('\n');
       const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tecniseven_precios_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = 'tecniseven_precios_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
     }
 
     function importBackupJSON(event) {
-      const file = event.target.files[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = function(e) {
         try {
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data)) {
@@ -1217,9 +1225,9 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
             saveToStorage();
             refreshUI();
             renderSuppliersView();
-            showToast(`✅ Respaldo restaurado (${data.length} items)`);
+            showToast('✅ Respaldo restaurado (' + data.length + ' items)');
           }
-        } catch {
+        } catch (err) {
           showToast('❌ Archivo JSON inválido');
         }
       };
@@ -1249,6 +1257,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
 
       saveToStorage();
       refreshUI();
+      switchTab('search');
       document.getElementById('search-input').value = '3200G';
       handleSearch();
       showToast('⚡ Datos de ejemplo cargados (Probando búsqueda: 3200G)');
@@ -1261,10 +1270,10 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
         return { label: 'Hoy', classes: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30', dot: 'bg-emerald-400' };
       } else if (diffHours < 96) {
         const days = Math.floor(diffHours / 24);
-        return { label: `Hace ${days}d`, classes: 'bg-amber-500/15 text-amber-300 border border-amber-500/30', dot: 'bg-amber-400' };
+        return { label: 'Hace ' + days + 'd', classes: 'bg-amber-500/15 text-amber-300 border border-amber-500/30', dot: 'bg-amber-400' };
       } else {
         const days = Math.floor(diffHours / 24);
-        return { label: `Hace ${days}d`, classes: 'bg-rose-500/15 text-rose-300 border border-rose-500/30', dot: 'bg-rose-500' };
+        return { label: 'Hace ' + days + 'd', classes: 'bg-rose-500/15 text-rose-300 border border-rose-500/30', dot: 'bg-rose-500' };
       }
     }
 
@@ -1272,12 +1281,18 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       const d = new Date(isoDate);
       const diffHours = (new Date() - d) / (1000 * 60 * 60);
       if (diffHours < 1) return 'Hace unos minutos';
-      if (diffHours < 24) return `Hoy, ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      if (diffHours < 24) return 'Hoy, ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       return d.toLocaleDateString([], { day: '2-digit', month: 'short' });
     }
 
     function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
+      });
+    }
+
+    function escapeJS(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
     function showToast(msg) {
@@ -1285,7 +1300,7 @@ RAM DDR4 16GB 3200MHZ CORSAIR: $38.50"
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('translate-y-20', 'opacity-0');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
+      window._toastTimer = setTimeout(function() {
         toast.classList.add('translate-y-20', 'opacity-0');
       }, 2800);
     }
